@@ -1,12 +1,71 @@
-/* Mapping Medieval Vienna – edition viewer (v3) */
+/* Mapping Medieval Vienna – edition viewer (v4, Adressen wie /KB-E/013-3) */
 
 const IIIF_BASE = "https://img.typed.fu-berlin.de/iiif/2/";
 const TEI_NS = "http://www.tei-c.org/ns/1.0";
+
+const BOOK_TITLES = {
+  "KB-E": "Kaufbuch E", "KB-E2": "Kaufbuch E2", "GB-C": "Gewerbuch C",
+  "KB-E2_GB-C": "Kaufbuch E2 / Gewerbuch C", "GB-D": "Gewerbuch D", "GB-E": "Gewerbuch E",
+};
+const PAD = { "KB-E": 3, "KB-E2": 3, "GB-C": 3, "GB-D": 4, "GB-E": 4 };
+const KB_E2_OFFSET = 506;
+
+// Seite und Eintrag, mit denen diese Datei aufgerufen wurde (vom Build-Skript eingesetzt)
+const MMV = window.MMV || {};
+let edition = MMV.edition;
 
 let viewer = null;
 let pages = [];
 let currentPageIdx = -1;
 let xmlDoc = null;
+let houseIds = null;      // Set der Haus-IDs mit Biografie
+let addressStyle = "canonical";   // "bound": KB-E2 nach Scan (/KB-E2/021), "kbe": KB-E2 als KB-E (/KB-E/527)
+
+/* ── Adressen ── */
+function pad(book, n) { return String(parseInt(n, 10)).padStart(PAD[book], "0"); }
+
+// [Buch, Seitenlabel] für pb/@n eines Bandes, in der gewählten Zählweise
+function pageRef(n, style = addressStyle) {
+  n = parseInt(n, 10);
+  if (edition === "KB-E2_GB-C") {
+    if (n >= 3 && n <= 80) {
+      if (style === "bound") return ["KB-E2", pad("KB-E2", n)];
+      if (style === "kbe")   return ["KB-E", pad("KB-E", n + KB_E2_OFFSET)];
+      return ["KB-E2", pad("KB-E2", n + KB_E2_OFFSET)];
+    }
+    return ["GB-C", pad("GB-C", n)];
+  }
+  return [edition, pad(edition, n)];
+}
+function pagePath(page, style) { const [b, l] = pageRef(page.n, style); return "/" + b + "/" + l; }
+
+function entryBook(entryN) {
+  if (edition !== "KB-E2_GB-C") return edition;
+  return parseInt(entryN, 10) >= 509 ? "KB-E2" : "GB-C";
+}
+function entryPath(entryN) { return "/" + entryBook(entryN) + "/" + entryN; }
+
+// Pfad /Buch/Seite[-Nr] -> {n, entry} im aktuellen Band
+function parsePath(pathname) {
+  const m = decodeURIComponent(pathname).match(/^\/(KB-E2|KB-E|GB-[CDE])\/(\d+)(?:-(\d+))?$/);
+  if (!m) return null;
+  const book = m[1];
+  let p = parseInt(m[2], 10);
+  let n = p;
+  if ((book === "KB-E2" && p >= 509) || (book === "KB-E" && p > 508)) n = p - KB_E2_OFFSET;
+  const entryP = (book === "KB-E2" && p <= 80) ? p + KB_E2_OFFSET : p;
+  const entry = m[3] ? pad(book, entryP) + "-" + m[3] : null;
+  return { n, entry };
+}
+
+function styleFromPath(pathname) {
+  const m = pathname.match(/^\/(KB-E2|KB-E)\/(\d+)/);
+  if (!m || edition !== "KB-E2_GB-C") return "canonical";
+  const p = parseInt(m[2], 10);
+  if (m[1] === "KB-E2" && p <= 80) return "bound";
+  if (m[1] === "KB-E") return "kbe";
+  return "canonical";
+}
 
 /* ── Toggle form/line mode ── */
 function setFormMode(isForm) {
@@ -16,51 +75,27 @@ function setFormMode(isForm) {
   toggleBtn.setAttribute("aria-checked", isForm ? "true" : "false");
   labelLine.classList.toggle("active", !isForm);
   labelForm.classList.toggle("active", isForm);
+  const params = new URLSearchParams(location.search);
+  if (isForm) params.set("ansicht", "formular"); else params.delete("ansicht");
+  const qs = params.toString();
+  history.replaceState(history.state, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
   if (currentPageIdx >= 0) renderTranscript(currentPageIdx);
 }
 
 /* ── Bootstrap ── */
 document.addEventListener("DOMContentLoaded", () => {
   initOSD();
-
-  const params = new URLSearchParams(location.search);
-
-  // Support ?entry=GB-E-0015-2 (edition derived from ID)
-  const entryParam = params.get("entry");
-  let edition = params.get("e");
-
-  if (!edition && entryParam) {
-    edition = editionFromEntryId(entryParam);
-  }
-  if (!edition) { showStatus("Keine Edition angegeben (URL-Parameter ?e= oder ?entry= fehlt)."); return; }
-
-  const titles = {
-    "KB-E":       "Kaufbuch E",
-    "KB-E2_GB-C": "Kaufbuch E2 / Gewerbuch C",
-    "GB-D":       "Gewerbuch D",
-    "GB-E":       "Gewerbuch E",
-  };
-  document.title = (titles[edition] || edition) + " – Mapping Medieval Vienna";
-  document.getElementById("edition-title").textContent = titles[edition] || edition;
+  if (!edition) { showStatus("Keine Edition angegeben."); return; }
+  addressStyle = styleFromPath(location.pathname);
 
   const toggleBtn = document.getElementById("toggle-form");
   const labelLine = document.getElementById("toggle-label-line");
   const labelForm = document.getElementById("toggle-label-form");
 
-  // Set initial view from ?ansicht= parameter
-  const ansicht = params.get("ansicht");
-  if (ansicht === "formular") {
-    toggleBtn.setAttribute("aria-checked", "true");
-  } else if (ansicht === "zeilentreu") {
-    toggleBtn.setAttribute("aria-checked", "false");
-  }
-
-  function updateToggleLabels() {
-    const isForm = toggleBtn.getAttribute("aria-checked") === "true";
-    labelLine.classList.toggle("active", !isForm);
-    labelForm.classList.toggle("active", isForm);
-  }
-  updateToggleLabels();
+  const ansicht = new URLSearchParams(location.search).get("ansicht");
+  toggleBtn.setAttribute("aria-checked", ansicht === "formular" ? "true" : "false");
+  labelLine.classList.toggle("active", ansicht !== "formular");
+  labelForm.classList.toggle("active", ansicht === "formular");
 
   toggleBtn.addEventListener("click", () => {
     setFormMode(toggleBtn.getAttribute("aria-checked") !== "true");
@@ -73,87 +108,52 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("btn-prev").addEventListener("click", () => showPage(currentPageIdx - 1));
   document.getElementById("btn-next").addEventListener("click", () => showPage(currentPageIdx + 1));
 
-  // Handle browser back/forward
-  window.addEventListener("hashchange", () => {
-    const n = decodeURIComponent(location.hash.slice(1));
-    if (n) {
-      const idx = pages.findIndex(p => p.n === n);
-      if (idx >= 0 && idx !== currentPageIdx) showPage(idx, false);
+  // Browser zurück/vor
+  window.addEventListener("popstate", () => {
+    const target = parsePath(location.pathname);
+    if (!target) return;
+    const idx = pages.findIndex(p => parseInt(p.n, 10) === target.n);
+    if (idx >= 0) {
+      showPage(idx, false);
+      if (target.entry) requestAnimationFrame(() => highlightEntry(target.entry));
     }
   });
 
-  loadEdition("data/" + edition + ".xml", entryParam);
+  loadEdition("/data/" + edition + ".xml", MMV.n, MMV.entry);
 });
 
-/* ── Derive edition key from entry ID ── */
-function editionFromEntryId(entryId) {
-  if (!entryId) return null;
-  if (entryId.startsWith("KB-E2-"))  return "KB-E2_GB-C";
-  if (entryId.startsWith("GB-C-"))   return "KB-E2_GB-C";
-  if (entryId.startsWith("KB-E-"))   return "KB-E";
-  if (entryId.startsWith("GB-D-"))   return "GB-D";
-  if (entryId.startsWith("GB-E-"))   return "GB-E";
-  return null;
-}
-
 /* ── Load & parse TEI ── */
-function loadEdition(url, targetEntryId) {
+function loadEdition(url, startN, targetEntry) {
   showStatus("Lade Edition…");
-  fetch(url)
-    .then(r => {
-      if (!r.ok) throw new Error("HTTP " + r.status + " beim Laden von " + url);
-      return r.text();
-    })
-    .then(text => {
+  const houses = fetch("/data/haeuser.json").then(r => r.ok ? r.json() : []).catch(() => []);
+  const tei = fetch(url).then(r => {
+    if (!r.ok) throw new Error("HTTP " + r.status + " beim Laden von " + url);
+    return r.text();
+  });
+  Promise.all([tei, houses])
+    .then(([text, ids]) => {
+      houseIds = new Set(ids);
       const parser = new DOMParser();
       xmlDoc = parser.parseFromString(text, "application/xml");
       const err = xmlDoc.querySelector("parsererror");
       if (err) throw new Error("XML-Fehler: " + err.textContent.slice(0, 200));
       buildPageIndex();
       renderNav();
-
-      // ?entry= has priority over #hash
-      if (targetEntryId) {
-        const entryN = entryIdToN(targetEntryId);
-        const idx = pages.findIndex(p =>
-          p.entries.some(e => (e.entry.getAttribute("n") || "") === entryN)
-        );
-        if (idx >= 0) {
-          showPage(idx);
-          // Highlight the target entry after render
-          requestAnimationFrame(() => highlightEntry(entryN));
-          return;
-        }
-      }
-
-      // Fall back to #hash or first page
-      const hashN = decodeURIComponent(location.hash.slice(1));
-      const startIdx = hashN ? Math.max(0, pages.findIndex(p => p.n === hashN)) : 0;
-      showPage(startIdx);
+      let idx = pages.findIndex(p => parseInt(p.n, 10) === parseInt(startN, 10));
+      if (idx < 0) idx = 0;
+      showPage(idx, false, true);   // Titel der aufgerufenen Seite (ggf. Eintrag) behalten
+      if (targetEntry) requestAnimationFrame(() => highlightEntry(targetEntry));
     })
     .catch(e => showStatus("Fehler: " + e.message));
 }
 
-/* ── Convert full entry ID to the n= attribute value used in TEI ── */
-function entryIdToN(entryId) {
-  // "GB-E-0015-2" → "0015-2", "KB-E-073-5" → "073-5"
-  return entryId.replace(/^(?:KB-E2?|GB-[CDE])-/, "");
-}
-
 /* ── Briefly highlight a specific entry div ── */
 function highlightEntry(entryN) {
-  const pane = document.getElementById("transcript-pane");
-  // entry-head divs contain the entry ID as text
-  for (const head of pane.querySelectorAll(".entry-head")) {
-    if (head.querySelector("span")?.textContent.trim() === entryN) {
-      const entryEl = head.closest(".entry");
-      if (entryEl) {
-        entryEl.scrollIntoView({ block: "start", behavior: "smooth" });
-        entryEl.classList.add("entry-highlight");
-        setTimeout(() => entryEl.classList.remove("entry-highlight"), 2000);
-      }
-      break;
-    }
+  const entryEl = document.querySelector(`#transcript-pane .entry[data-entry="${entryN}"]:not(.entry-continuation)`);
+  if (entryEl) {
+    entryEl.scrollIntoView({ block: "start", behavior: "smooth" });
+    entryEl.classList.add("entry-highlight");
+    setTimeout(() => entryEl.classList.remove("entry-highlight"), 2000);
   }
 }
 
@@ -169,19 +169,16 @@ function buildPageIndex() {
       n:             pbNode.getAttribute("n"),
       facs:          pbNode.getAttribute("facs"),
       entries:       [],   // entry divs that begin on this page
-      continuations: [],   // {entry, parts} – p[@part M|F] of entries begun earlier
+      continuations: [],   // {entry, parts, startIdx} – Teile von früher begonnenen Einträgen
       headings:      [],
     };
     pages.push(currentPage);
   }
 
   function walkEntry(entryNode) {
-    // Walk the children of an entry, respecting <pb> inside it.
-    // <p part="I"> or <p> without part → entry starts on currentPage.
-    // <p part="M|F"> after a <pb> → continuation on the new currentPage.
-    let startPage = currentPage;
-    let pendingParts = [];   // p-nodes collected before a <pb>
-    // Grab any section heading that preceded this entry and clear the slot.
+    const startPage = currentPage;
+    const startIdx = pages.length - 1;
+    let pendingParts = [];
     const entryHeading = pendingHeading;
     pendingHeading = null;
 
@@ -190,33 +187,25 @@ function buildPageIndex() {
       const local = child.localName;
 
       if (local === "pb") {
-        // Flush pending parts to startPage.entries (first flush) or
-        // to a continuation on currentPage (subsequent flushes).
         if (pendingParts.length > 0) {
           if (currentPage === startPage) {
             startPage.entries.push({ entry: entryNode, parts: pendingParts, heading: entryHeading });
           } else {
-            currentPage.continuations.push({ entry: entryNode, parts: pendingParts });
+            currentPage.continuations.push({ entry: entryNode, parts: pendingParts, startIdx });
           }
           pendingParts = [];
         }
-        // Register the new page.
         newPage(child);
-        // startPage stays the original page so the entry shows up there.
       } else if (local === "p" || local === "note" || local === "fw") {
         pendingParts.push(child);
       }
-      // head, other elements: ignore for part-splitting purposes
     }
 
-    // Flush remaining parts.
     if (pendingParts.length > 0) {
       if (currentPage === startPage) {
-        // Entry fits entirely on one page – store the whole entryNode for
-        // compatibility with the existing formular rendering path.
         startPage.entries.push({ entry: entryNode, parts: pendingParts, whole: true, heading: entryHeading });
       } else {
-        currentPage.continuations.push({ entry: entryNode, parts: pendingParts });
+        currentPage.continuations.push({ entry: entryNode, parts: pendingParts, startIdx });
       }
     }
   }
@@ -249,35 +238,44 @@ function buildPageIndex() {
 function renderNav() {
   const nav = document.getElementById("page-nav");
   nav.innerHTML = '<h3>Seiten</h3>';
+  let lastBook = null;
   pages.forEach((p, i) => {
-    const btn = document.createElement("button");
-    btn.className = "page-link";
-    btn.textContent = p.n;
-    if (p.entries.length === 0 && p.continuations.length === 0) btn.style.opacity = "0.4";
-    btn.title = p.entries.length + " Einträge" + (p.continuations.length ? " (+ Fortsetzung)" : "");
-    btn.onclick = () => showPage(i);
-    nav.appendChild(btn);
+    const [book, label] = pageRef(p.n);
+    if (edition === "KB-E2_GB-C" && book !== lastBook) {
+      const sep = document.createElement("a");
+      sep.className = "page-nav-book";
+      sep.href = "/" + book;
+      sep.textContent = book;
+      sep.title = "Übersicht " + BOOK_TITLES[book];
+      nav.appendChild(sep);
+      lastBook = book;
+    }
+    const a = document.createElement("a");
+    a.className = "page-link";
+    a.href = "/" + book + "/" + label;
+    a.textContent = label;
+    if (p.entries.length === 0 && p.continuations.length === 0) a.style.opacity = "0.4";
+    a.title = p.entries.length + " Einträge" + (p.continuations.length ? " (+ Fortsetzung)" : "");
+    a.onclick = (ev) => {
+      if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button !== 0) return;  // neuer Tab o. ä.
+      ev.preventDefault();
+      showPage(i);
+    };
+    nav.appendChild(a);
   });
-
-  // Set nav width to fit content
-  // We'll let CSS handle this with width:max-content + min/max constraints
 }
 
-function showPage(idx, pushHash = true) {
+function showPage(idx, pushHistory = true, keepTitle = false) {
   if (idx < 0 || idx >= pages.length) return;
   currentPageIdx = idx;
+  const page = pages[idx];
+  const [book, label] = pageRef(page.n);
 
-  if (pushHash) {
-    const params = new URLSearchParams(location.search);
-    const edition = params.get("e") || editionFromEntryId(params.get("entry"));
-    // Only rewrite URL if user navigated explicitly (not the initial entry= jump)
-    if (params.get("e")) {
-      history.pushState(null, "", "viewer.html?e=" + edition + "#" + pages[idx].n);
-    } else {
-      // Keep entry= URL as-is on first load; subsequent clicks will have ?e= already
-      history.replaceState(null, "", "viewer.html?e=" + edition + "#" + pages[idx].n);
-    }
+  if (pushHistory) {
+    history.pushState({ idx }, "", "/" + book + "/" + label + location.search);
   }
+  if (!keepTitle) document.title = book + " " + label + " – " + BOOK_TITLES[book] + " – Mapping Medieval Vienna";
+  document.getElementById("edition-title").textContent = BOOK_TITLES[book];
 
   // Update nav highlight
   document.querySelectorAll(".page-link").forEach((el, i) => el.classList.toggle("active", i === idx));
@@ -318,11 +316,13 @@ function renderTranscript(idx) {
     return;
   }
 
-  // In line-accurate mode: show continuations first, then entries begun here.
-  // In formular mode: show only entries begun here (formular has no page-break info).
-  if (!formMode) {
-    for (const cont of page.continuations) {
+  // Zeilengetreu: zuerst Fortsetzungen, dann die hier beginnenden Einträge.
+  // Formularansicht: Fortsetzungen nur als Hinweis, denn das Formular steht vollständig auf der Anfangsseite.
+  for (const cont of page.continuations) {
+    if (!formMode) {
       pane.appendChild(renderEntryParts(cont.entry, cont.parts, /* isContinuation */ true));
+    } else {
+      pane.appendChild(continuationNote(cont));
     }
   }
 
@@ -335,8 +335,8 @@ function renderTranscript(idx) {
 
     const wrapper = document.createElement("div");
     wrapper.className = "entry";
-
     const entryNode = item.entry;
+    wrapper.dataset.entry = entryNode.getAttribute("n") || "";
     wrapper.appendChild(buildEntryHead(entryNode, false));
 
     for (const note of Array.from(entryNode.children).filter(c => c.localName === "note" && c.getAttribute("type") === "kommentar")) {
@@ -370,10 +370,31 @@ function renderTranscript(idx) {
   }
 }
 
+/* ── Hinweis in der Formularansicht: Eintrag hat auf einer früheren Seite begonnen ── */
+function continuationNote(cont) {
+  const n = cont.entry.getAttribute("n") || "";
+  const startPage = pages[cont.startIdx];
+  const [book, label] = pageRef(startPage.n);
+  const div = document.createElement("div");
+  div.className = "entry entry-continuation";
+  div.dataset.entry = n;
+  div.innerHTML = '<div class="entry-head"></div><p class="continuation-note"></p>';
+  div.querySelector(".entry-head").textContent = n + " (Forts.)";
+  const p = div.querySelector(".continuation-note");
+  p.append("Fortsetzung des Eintrags " + n + ". In der Formularansicht steht er vollständig auf ");
+  const a = document.createElement("a");
+  a.href = "/" + book + "/" + label;
+  a.textContent = "Seite " + label;
+  a.onclick = (ev) => { ev.preventDefault(); showPage(cont.startIdx); requestAnimationFrame(() => highlightEntry(n)); };
+  p.append(a, ".");
+  return div;
+}
+
 /* ── Render a continuation (p[@part M|F] nodes of an entry begun earlier) ── */
 function renderEntryParts(entryNode, parts, isContinuation) {
   const wrapper = document.createElement("div");
   wrapper.className = "entry" + (isContinuation ? " entry-continuation" : "");
+  wrapper.dataset.entry = entryNode.getAttribute("n") || "";
 
   wrapper.appendChild(buildEntryHead(entryNode, isContinuation));
 
@@ -569,11 +590,18 @@ function linkifyHausIds(el) {
     while ((m = idRe.exec(text)) !== null) {
       if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
       const baseId = m[0].replace(/[a-z]+$/, '');
-      const a = document.createElement("a");
-      a.className = "obj-id-link";
-      a.href = `info.html?p=daten/haeuser/biografien/${baseId}`;
-      a.textContent = m[0];
-      frag.appendChild(a);
+      if (houseIds && !houseIds.has(baseId)) {
+        const span = document.createElement("span");
+        span.className = "obj-id";
+        span.textContent = m[0];
+        frag.appendChild(span);
+      } else {
+        const a = document.createElement("a");
+        a.className = "obj-id-link";
+        a.href = `/haeuser/${baseId}`;
+        a.textContent = m[0];
+        frag.appendChild(a);
+      }
       last = m.index + m[0].length;
     }
     if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
@@ -587,9 +615,13 @@ function buildEntryHead(entryNode, isContinuation) {
   const label = document.createElement("div");
   label.className = "entry-head";
 
-  const idSpan = document.createElement("span");
-  idSpan.textContent = id + (isContinuation ? " (Forts.)" : "");
-  label.appendChild(idSpan);
+  // Die ID ist zugleich der Zitierlink des Eintrags
+  const idLink = document.createElement("a");
+  idLink.className = "entry-id";
+  idLink.href = entryPath(id);
+  idLink.title = "Zitierlink für diesen Eintrag";
+  idLink.textContent = id + (isContinuation ? " (Forts.)" : "");
+  label.appendChild(idLink);
 
   // Mini-toggle to switch view mode, then scroll this entry into view
   const mini = document.createElement("button");
@@ -598,23 +630,16 @@ function buildEntryHead(entryNode, isContinuation) {
   mini.innerHTML = '<span class="entry-toggle-thumb"></span>';
   mini.addEventListener("click", () => {
     const isForm = document.getElementById("toggle-form").getAttribute("aria-checked") === "true";
-    const entryId = entryNode.getAttribute("n");
     setFormMode(!isForm);
     requestAnimationFrame(() => {
-      const pane = document.getElementById("transcript-pane");
-      for (const head of pane.querySelectorAll(".entry-head")) {
-        if (head.querySelector("span")?.textContent.trim() === entryId) {
-          const entryEl = head.closest(".entry");
-          if (entryEl) entryEl.scrollIntoView({ block: "start", behavior: "instant" });
-          break;
-        }
-      }
+      const entryEl = document.querySelector(`#transcript-pane .entry[data-entry="${id}"]`);
+      if (entryEl) entryEl.scrollIntoView({ block: "start", behavior: "instant" });
     });
   });
   label.appendChild(mini);
 
-  // Extract house IDs (DB####[a-z]*) from the formular ab — only in line-accurate mode;
-  // in formular mode the IDs are linkified inline by linkifyHausIds().
+  // Haus-IDs (DB####[a-z]*) aus dem Formular – nur zeilengetreu;
+  // in der Formularansicht stehen sie verlinkt im Text (linkifyHausIds).
   const formMode = document.getElementById("toggle-form").getAttribute("aria-checked") === "true";
   if (!formMode) {
     const ab = findChild(entryNode, "ab", "formular");
@@ -628,9 +653,10 @@ function buildEntryHead(entryNode, isContinuation) {
         const baseId = fullId.replace(/[a-z]+$/, '');
         if (seen.has(baseId)) continue;
         seen.add(baseId);
+        if (houseIds && !houseIds.has(baseId)) continue;
         const a = document.createElement("a");
         a.className = "obj-id-link";
-        a.href = `info.html?p=daten/haeuser/biografien/${baseId}`;
+        a.href = `/haeuser/${baseId}`;
         a.textContent = fullId;
         label.appendChild(a);
       }
@@ -656,7 +682,8 @@ function findAllByLocalName(parent, localName) {
 function loadFacsimile(idx) {
   const facs = pages[idx].facs;
   if (!facs || !viewer) return;
-  document.getElementById("facs-label").textContent = "Faksimile – S. " + pages[idx].n;
+  const [book, label] = pageRef(pages[idx].n);
+  document.getElementById("facs-label").textContent = "Faksimile – " + book + " " + label;
 
   const infoUrl = IIIF_BASE + facs + "/info.json";
   viewer.open(infoUrl);
@@ -666,7 +693,7 @@ function loadFacsimile(idx) {
 function initOSD() {
   viewer = OpenSeadragon({
     id:                    "openseadragon",
-    prefixUrl:             "lib/openseadragon-images/",
+    prefixUrl:             "/lib/openseadragon-images/",
     showNavigationControl: true,
     visibilityRatio:       0.8,
     minZoomLevel:          0.3,

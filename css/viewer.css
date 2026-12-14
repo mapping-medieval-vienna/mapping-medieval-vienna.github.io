@@ -361,3 +361,43 @@
   animation: entry-flash 2s ease-out forwards;
   border-radius: 3px;
 }
+
+/* ── Neue Adressen (v4) ── */
+/* Kürzel-Zwischenzeile in der Seitenliste von KB-E2 / GB-C */
+.page-nav-book {
+  display: block;
+  padding: 0.6rem 0.6rem 0.2rem;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--col-muted);
+  text-decoration: none;
+}
+.page-nav-book:hover { color: var(--col-accent); }
+a.page-link { text-decoration: none; }
+
+/* Eintrags-ID als Zitierlink */
+.entry-head a.entry-id {
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1px dotted var(--col-border);
+}
+.entry-head a.entry-id:hover { color: var(--col-accent); border-bottom-color: var(--col-accent); }
+
+/* Haus-ID ohne Biografie */
+.obj-id {
+  font-family: var(--font-ui);
+  font-size: 11px;
+  color: var(--col-muted);
+}
+
+/* Formularansicht: Hinweis auf Fortsetzung */
+.continuation-note {
+  font-family: var(--font-ui);
+  font-size: 13px;
+  color: var(--col-muted);
+}
+
+/* statischer Text (vor dem Laden der TEI-Datei) */
+#static-transcript .entry-head a { color: inherit; text-decoration: none; }

@@ -8,3 +8,5 @@
 .vscode/
 *.swp
 /__pycache__
+_site/
+__pycache__/

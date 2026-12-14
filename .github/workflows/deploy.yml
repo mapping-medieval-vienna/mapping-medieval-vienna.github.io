@@ -23,13 +23,28 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Hausbiografien kommen aus dem Daten-Repository
+      - uses: actions/checkout@v4
+        with:
+          repository: mapping-medieval-vienna/daten
+          path: _daten
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build site
+        run: |
+          pip install markdown
+          python3 build/build.py --daten _daten --out _site
+
       - name: Setup Pages
         uses: actions/configure-pages@v4
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: '.'
+          path: '_site'
 
       - name: Deploy to GitHub Pages
         id: deployment

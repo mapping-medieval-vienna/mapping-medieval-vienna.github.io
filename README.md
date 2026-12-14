@@ -5,55 +5,78 @@ gehostet als statische Website auf GitHub Pages.
 
 **Live:** https://mapping-medieval-vienna.github.io/
 
-## Projektstruktur
+## Die Bände
+
+| Kürzel | Titel | Zeitraum | TEI-Datei |
+|--------|-------|----------|-----------|
+| `KB-E` | Kaufbuch E | 1420–1437 | `KB-E.xml` |
+| `KB-E2` | Kaufbuch E2 | 1420–1437 | `KB-E2_GB-C.xml` |
+| `GB-C` | Gewerbuch C | 1420–1437 | `KB-E2_GB-C.xml` |
+| `GB-D` | Gewerbuch D | 1438–1473 | `GB-D.xml` |
+| `GB-E` | Gewerbuch E | 1474–1517 | `GB-E.xml` |
+
+Kaufbuch E2 und Gewerbuch C sind zusammengebunden und liegen in einer gemeinsamen TEI-Datei.
+
+## Adressen
+
+Seiten und Einträge haben dauerhafte, zitierbare Adressen:
+
+| Adresse | Inhalt |
+|---|---|
+| `/KB-E`, `/KB-E2_GB-C`, `/KB-E2`, `/GB-C`, `/GB-D`, `/GB-E` | Bandübersicht mit Seiten und Konkordanz |
+| `/KB-E/013` | Seite (Seitenzahl wie in den Eintrags-IDs: KB-E, KB-E2, GB-C dreistellig, GB-D, GB-E vierstellig) |
+| `/KB-E/013-3` | Eintrag (zeigt die Seite und springt zum Eintrag) |
+| `/KB-E2/527-1`, `/KB-E2/021-1`, `/KB-E/527-1` | derselbe Eintrag: KB-E2 in der Zählung von KB-E (kanonisch), nach Scan des gebundenen Bandes, oder als KB-E |
+| `?ansicht=formular` | Formularansicht |
+| `/projekt`, `/edition`, `/edition/seitenkonkordanz`, `/auswertung/…`, `/workflows/…`, `/hilfsmittel/…`, `/impressum`, `/datenschutz` | Info-Seiten aus `pages/*.md` |
+| `/haeuser`, `/haeuser/DB0070` | Liste der Hausbiografien, einzelne Biografie (aus dem Repository `daten`) |
+| `/suche?person=…` | Suche |
+
+Alte Adressen (`viewer.html?e=…#…`, `viewer.html?entry=…`, `info.html?p=…`, `search.html?…`) leiten auf die neuen weiter.
+`404.html` korrigiert Schreibvarianten wie `/kb-e/13` oder `/KB-E/013/`.
+
+## Aufbau
+
+Die Website wird bei jedem Push auf `main` von `build/build.py` erzeugt (`.github/workflows/deploy.yml`)
+und als Ordner `_site/` veröffentlicht. Für jede Seite und jeden Eintrag entsteht eine eigene HTML-Datei
+mit Titel, `canonical`-Link und dem Text für Suchmaschinen; der Viewer (`js/viewer.js`) lädt dann wie bisher
+die TEI-Datei aus `data/`.
 
 ```
 /
-├── index.html                  Startseite
-├── viewer.html                 Edition-Viewer
-├── info.html                   Info-Seiten-Renderer
-├── search.html                 Suchseite
-├── anno-domini.jpg             Header-Bild
-├── build-search-index.py       Erzeugt data/search-index.json
-├── css/
-│   ├── main.css                Haupt-CSS (Viewer)
-│   ├── info.css                CSS für Infoseiten
-│   └── search.css              CSS für Suchseite
-├── js/
-│   ├── viewer.js               TEI-Parsing, Navigation, IIIF
-│   ├── info.js                 Markdown-Laden, Sidebar
-│   └── search.js               Suchlogik
-├── lib/
-│   ├── openseadragon.min.js    IIIF-Viewer (lokal)
-│   ├── marked.min.js           Markdown-Renderer (lokal)
-│   └── openseadragon-images/   OSD-Navigations-Icons
+├── index.html, suche.html, 404.html   von Hand gepflegt, werden kopiert
+├── build/
+│   ├── build.py                       erzeugt _site/
+│   ├── model.py                       Seiten- und Eintragsmodell aus den TEI-Dateien
+│   └── serve.py                       lokaler Testserver mit GitHub-Pages-Verhalten
+├── css/, js/, lib/                    werden kopiert
 ├── data/
-│   ├── KB-E.xml                TEI-Edition Kaufbuch E
-│   ├── KB-E2_GB-C.xml          TEI-Edition Kaufbuch E2 / Gewerbuch C
-│   ├── GB-D.xml                TEI-Edition Gewerbuch D
-│   ├── GB-E.xml                TEI-Edition Gewerbuch E
-│   └── search-index.json       Suchindex (erzeugt von build-search-index.py)
-└── pages/                      Markdown-Infoseiten
-    ├── projekt/index.md
-    ├── edition/
-    ├── auswertung/
-    ├── workflows/
-    ├── hilfsmittel/
-    ├── datenschutz.md
-    └── impressum.md
+│   ├── KB-E.xml, KB-E2_GB-C.xml, GB-D.xml, GB-E.xml   TEI-Edition
+│   ├── search-index.json              erzeugt von build-search-index.py
+│   └── konkordanz/*.csv               Seitenkonkordanz (aus medieval-vienna/gesamt übernommen)
+└── pages/                             Markdown-Infoseiten
 ```
 
-## Die vier Editionen
+Die Hausbiografien kommen aus dem Repository `mapping-medieval-vienna/daten`
+(`haeuser/biografien/*.md`). Nach Änderungen dort muss die Website neu gebaut werden:
+unter *Actions → Deploy to GitHub Pages → Run workflow*.
 
-| URL-Kürzel | Titel | Zeitraum |
-|------------|-------|----------|
-| `KB-E` | Kaufbuch E | 1420–1437 |
-| `KB-E2_GB-C` | Kaufbuch E2 / Gewerbuch C | 1420–1437 |
-| `GB-D` | Gewerbuch D | 1438–1473 |
-| `GB-E` | Gewerbuch E | 1474–1517 |
+## Lokale Entwicklung
 
-Kaufbuch E2 und Gewerbuch C liegen in einer gemeinsamen TEI-Datei und einem
-gemeinsamen Viewer-Aufruf. Sinnvolle Einstiegspunkte: S. 3 (KB-E2) und S. 81 (GB-C).
+```bash
+git clone https://github.com/mapping-medieval-vienna/daten ../daten
+pip install markdown
+python3 build/build.py --daten ../daten
+python3 build/serve.py
+```
+
+Dann im Browser `http://localhost:8000/KB-E/013-3`. `serve.py` löst Adressen wie GitHub Pages auf
+(`/KB-E/013` → `KB-E/013.html`); `python3 -m http.server` kann das nicht.
+
+## Deployment
+
+Push auf `main` löst den Build und die Veröffentlichung aus. Einmalige Einrichtung unter
+*Settings → Pages*: Source **GitHub Actions**.
 
 ## Suchindex aktualisieren
 
@@ -63,39 +86,15 @@ Nach Änderungen an den TEI-Dateien muss der Suchindex neu erzeugt werden:
 python3 build-search-index.py
 ```
 
-Das Skript liest alle vier TEI-Dateien aus `data/` und schreibt `data/search-index.json`.
-
-## Lokale Entwicklung
-
-Da Dateien per `fetch()` geladen werden, ist ein lokaler HTTP-Server nötig
-(direktes Öffnen als `file://` funktioniert nicht):
-
-```bash
-python3 -m http.server 8000
-```
-
-Dann im Browser:
-- Startseite: `http://localhost:8000/`
-- Edition: `http://localhost:8000/viewer.html?e=GB-D`
-- Suche: `http://localhost:8000/search.html`
-- Infoseite: `http://localhost:8000/info.html?p=edition/ueber-die-edition`
-
-## Deployment auf GitHub Pages
-
-Push auf `main` löst automatisch das Deployment aus (`.github/workflows/deploy.yml`).
-
-Einmalige Einrichtung im Repository unter *Settings → Pages*:
-- Source: **GitHub Actions**
-
 ## Infoseiten bearbeiten
 
-Die Infoseiten sind einfache Markdown-Dateien in `pages/`. Sie können direkt bearbeitet
-werden, ohne dass sonst etwas geändert werden muss. Seiten, die nur eine Überschrift
-enthalten, werden automatisch als „in Vorbereitung" angezeigt.
+Die Infoseiten sind Markdown-Dateien in `pages/`. Neue Seiten müssen in `INFO` in `build/build.py`
+eingetragen werden. Seiten, die nur eine Überschrift enthalten, werden als „in Vorbereitung“ angezeigt.
+Links im alten Format (`info.html?p=…`, `viewer.html?…`) werden beim Bauen umgeschrieben.
 
 ## Abhängigkeiten
 
-Alle Bibliotheken sind lokal eingebunden, kein CDN, keine Build-Tools nötig:
+Alle Bibliotheken sind lokal eingebunden, kein CDN:
 
 - [OpenSeadragon 4.1](https://openseadragon.github.io/) – IIIF-Faksimile-Viewer
-- [marked](https://marked.js.org/) – Markdown-Renderer
+- [Python-Markdown](https://python-markdown.github.io/) – beim Bauen

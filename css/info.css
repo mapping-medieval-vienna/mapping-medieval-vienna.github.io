@@ -179,3 +179,29 @@
   border-color: var(--col-accent);
   color: var(--col-accent);
 }
+
+/* ── Bandübersichten und Hausliste (v4) ── */
+#info-content table.konkordanz,
+#info-content table.haeuser {
+  border-collapse: collapse;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  margin-top: 1rem;
+  width: 100%;
+}
+#info-content table.konkordanz th,
+#info-content table.konkordanz td,
+#info-content table.haeuser th,
+#info-content table.haeuser td {
+  border-bottom: 1px solid var(--col-border);
+  padding: 0.2rem 0.6rem 0.2rem 0;
+  text-align: left;
+  vertical-align: top;
+}
+#info-content table.konkordanz td.num { text-align: right; padding-right: 1.2rem; }
+#info-content table.konkordanz tr.konk-book th {
+  padding-top: 1.2rem;
+  color: var(--col-accent);
+  font-size: 14px;
+}
+#info-content table.konkordanz td:first-child { white-space: nowrap; }

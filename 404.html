@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Seite nicht gefunden – Mapping Medieval Vienna</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/info.css">
+  <script>
+  /* Schreibvarianten auf die richtige Adresse umleiten:
+     /kb-e/13 -> /KB-E/013, /KB-E/013/ -> /KB-E/013, /GB-E/15-2 -> /GB-E/0015-2,
+     /haeuser/db0070a -> /haeuser/DB0070, /Impressum -> /impressum */
+  (function () {
+    const BOOKS = { "kb-e": "KB-E", "kb-e2": "KB-E2", "gb-c": "GB-C", "gb-d": "GB-D", "gb-e": "GB-E", "kb-e2_gb-c": "KB-E2_GB-C" };
+    const PAD = { "KB-E": 3, "KB-E2": 3, "GB-C": 3, "GB-D": 4, "GB-E": 4 };
+    const raw = location.pathname;
+    const parts = decodeURIComponent(raw).replace(/\.html$/, "").split("/").filter(Boolean);
+    let target = null;
+    if (parts.length) {
+      const book = BOOKS[parts[0].toLowerCase()];
+      const first = parts[0].toLowerCase();
+      if (book) {
+        if (parts.length === 1) target = "/" + book;
+        else {
+          const m = parts[1].match(/^(\d+)(?:-(\d+))?$/);
+          if (m && PAD[book]) target = "/" + book + "/" + String(parseInt(m[1], 10)).padStart(PAD[book], "0") + (m[2] ? "-" + m[2] : "");
+        }
+      } else if (first === "haeuser" || first === "häuser" || first === "hauser") {
+        if (parts.length === 1) target = "/haeuser";
+        else {
+          const m = parts[1].match(/^db(\d{4})[a-z]*$/i);
+          if (m) target = "/haeuser/DB" + m[1];
+        }
+      } else {
+        target = "/" + parts.map(p => p.toLowerCase()).join("/");
+      }
+    }
+    if (target && target !== raw) location.replace(target + location.search + location.hash);
+    else window.MMV_NOT_FOUND = parts;
+  })();
+  </script>
+</head>
+<body>
+
+<header id="site-header">
+  <a id="site-title" href="/">Mapping Medieval Vienna</a>
+  <span id="header-sep"></span>
+  <a href="/suche">Suche</a>
+  <a href="/">Startseite</a>
+  <a href="/impressum">Impressum</a>
+  <a href="/datenschutz">Datenschutz</a>
+</header>
+
+<div id="info-layout">
+  <main id="info-main">
+    <article id="info-content">
+      <h1>Seite nicht gefunden</h1>
+      <p id="nf-msg" class="wip-notice">Diese Adresse gibt es nicht.</p>
+      <p><a href="/">Zur Startseite</a> · <a href="/suche">Suche</a></p>
+    </article>
+  </main>
+</div>
+
+<script>
+  (function () {
+    const parts = window.MMV_NOT_FOUND || [];
+    const m = parts.length === 2 && /^haeuser$/i.test(parts[0]) && parts[1].match(/^DB(\d{4})$/i);
+    if (m) {
+      const id = "DB" + m[1];
+      const msg = document.getElementById("nf-msg");
+      msg.textContent = "Die Hausbiografie für " + id + " ist noch nicht online. ";
+      const a = document.createElement("a");
+      a.href = "/suche?objekt=" + encodeURIComponent(id);
+      a.textContent = "Alle Einträge mit dieser ID suchen";
+      msg.appendChild(a);
+    }
+  })();
+</script>
+</body>
+</html>

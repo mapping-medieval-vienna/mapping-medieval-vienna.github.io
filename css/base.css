@@ -37,3 +37,7 @@ html, body {
 #site-header a:hover { opacity: 1; }
 #site-title { font-size: 15px; font-weight: 600; font-family: var(--font-ui); white-space: nowrap; }
 #header-sep { flex: 1; }
+
+/* Titel im Kopf als Link zur Startseite */
+#site-header a#site-title { color: #fff; opacity: 1; font-size: 15px; }
+#site-header a + a { margin-left: 0.5rem; }

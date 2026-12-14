@@ -2,6 +2,8 @@
 
 const EDITION_LABELS = {
   'KB-E':       'Kaufbuch E',
+  'KB-E2':      'Kaufbuch E2',
+  'GB-C':       'Gewerbuch C',
   'KB-E2_GB-C': 'Kaufbuch E2 / Gewerbuch C',
   'GB-D':       'Gewerbuch D',
   'GB-E':       'Gewerbuch E',
@@ -11,6 +13,13 @@ const YEAR_MIN = 1420;
 const YEAR_MAX = 1517;
 
 let index = null;
+let houseIds = null;   // Haus-IDs mit Biografie
+
+/* Kürzel für die Adresse: im Band KB-E2_GB-C ab Seite 509 KB-E2, sonst GB-C */
+function bookOf(r) {
+  if (r.edition !== 'KB-E2_GB-C') return r.edition;
+  return parseInt(r.id, 10) >= 509 ? 'KB-E2' : 'GB-C';
+}
 
 /* ── Bootstrap ── */
 document.addEventListener('DOMContentLoaded', () => {
@@ -63,7 +72,7 @@ document.addEventListener('DOMContentLoaded', () => {
     toEl.value   = YEAR_MAX;
     document.getElementById('results').innerHTML      = '';
     document.getElementById('result-count').textContent = '';
-    history.replaceState(null, '', 'search.html');
+    history.replaceState(null, '', '/suche');
   });
 
   loadIndex().then(() => {
@@ -73,7 +82,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
 /* ── Load index ── */
 function loadIndex() {
-  return fetch('data/search-index.json')
+  fetch('/data/haeuser.json').then(r => r.ok ? r.json() : []).then(ids => { houseIds = new Set(ids); }).catch(() => {});
+  return fetch('/data/search-index.json')
     .then(r => {
       if (!r.ok) throw new Error('Index nicht gefunden');
       return r.json();
@@ -109,7 +119,7 @@ function runSearch() {
   // Only store year params if non-default
   if (yearFrom && yearFrom !== YEAR_MIN) params.set('from', yearFrom);
   if (yearTo   && yearTo   !== YEAR_MAX) params.set('to',   yearTo);
-  history.replaceState(null, '', 'search.html' + (params.toString() ? '?' + params.toString() : ''));
+  history.replaceState(null, '', '/suche' + (params.toString() ? '?' + params.toString() : ''));
 
   // Nothing entered (year defaults don't count as "something entered")
   const anythingEntered = q || qFuzzy || qPerson || qObjekt || qLage
@@ -207,12 +217,13 @@ function renderResults(results, activeTerms = [], fuzzyTerms = []) {
     const card = document.createElement('div');
     card.className = 'result-card';
 
-    const viewerUrl = `viewer.html?entry=${r.edition}-${r.id}&ansicht=zeilentreu`;
+    const book = bookOf(r);
+    const viewerUrl = `/${book}/${r.id}`;
 
     let html = `<div class="result-header">`;
-    html += `<a class="result-id" href="${viewerUrl}">${esc(r.id)}</a>`;
-    html += `<span class="result-edition">${esc(EDITION_LABELS[r.edition] || r.edition)}</span>`;
-    if (r.page) html += `<span class="result-page">S. ${esc(r.page)}</span>`;
+    html += `<a class="result-id" href="${viewerUrl}">${esc(book)} ${esc(r.id)}</a>`;
+    html += `<span class="result-edition">${esc(EDITION_LABELS[book] || book)}</span>`;
+    html += `<span class="result-page">S. ${esc(r.id.split('-')[0])}</span>`;
     html += `</div>`;
     if (r.kommentar?.length) html += r.kommentar.map(k => `<div class="result-comment">${esc(String(k))}</div>`).join('');
     html += `<dl class="result-fields">`;
@@ -225,7 +236,8 @@ function renderResults(results, activeTerms = [], fuzzyTerms = []) {
       const objTxt = joinArr(r.objekt);
       const objIds = (r.objIds || []).map(id => {
         const base = id.replace(/[a-z]+$/, '');
-        return `<a class="obj-id" href="info.html?p=daten/haeuser/biografien/${esc(base)}">${esc(String(id))}</a>`;
+        if (houseIds && !houseIds.has(base)) return `<span class="obj-id">${esc(String(id))}</span>`;
+        return `<a class="obj-id" href="/haeuser/${esc(base)}">${esc(String(id))}</a>`;
       }).join(' ');
       html += field('Objekt', objTxt, objIds ? ' ' + objIds : '');
     }
