@@ -9,9 +9,15 @@ Seiten und Einträge der Edition haben dauerhafte Adressen, die zitiert werden k
 
 Die Nummer hinter dem Bindestrich zählt die Einträge, die auf der Seite beginnen. Ein Eintrag, der auf der nächsten Seite weitergeht, wird mit der Seite zitiert, auf der er beginnt.
 
-Vorschlag für die Kurzform:
+Die Edition als Ganzes:
+
+> Thomas Ertl, Julian Helmchen und Wolfgang Schmidle (Hrsg.), Mapping Medieval Vienna. Edition der Wiener Grundbücher 1420–1517, https://mapping-medieval-vienna.github.io
+
+Einzelne Einträge und Seiten:
 
 > Mapping Medieval Vienna, Gewerbuch E, Eintrag 0449-3, https://mapping-medieval-vienna.github.io/GB-E/0449-3 (abgerufen am 15.12.2026).
+
+Wer viele Einträge zitiert, kann das Prinzip einmal erklären und danach nur Band und Eintrag angeben, zum Beispiel „GB-E 0449-3“ oder „KB-E 013-3“. Die Adresse ergibt sich daraus: https://mapping-medieval-vienna.github.io/ + Band + / + Eintrag.
 
 Eine Adresse findet man in der Edition am Kopf jedes Eintrags: Die Eintragsnummer ist ein Link auf den Eintrag.
 

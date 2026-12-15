@@ -115,8 +115,11 @@ class Out:
         self.count += 1
 
 
-def header(extra_title=""):
-    t = f'<span id="edition-title">{esc(extra_title)}</span>' if extra_title else '<span id="edition-title"></span>'
+def header(extra_title="", extra_href=""):
+    if extra_href:
+        t = f'<a id="edition-title" href="{extra_href}" title="Übersicht des Bandes">{esc(extra_title)}</a>'
+    else:
+        t = f'<span id="edition-title">{esc(extra_title)}</span>'
     return f"""<header id="site-header">
   <a id="site-title" href="/">Mapping Medieval Vienna</a>
   {t}
@@ -213,19 +216,15 @@ def rewrite_links(htmltext, bios=None):
 
 # ── TEI -> statisches HTML (nur für Suchmaschinen und ohne JavaScript) ──────
 
-def ws(text):
-    return re.sub(r"\s+", " ", text or "")
-
-
 def tei_html(node):
     """Lesetext für Suchmaschinen und Browser ohne JavaScript; der Viewer ersetzt ihn
     beim Laden durch die volle Darstellung aus der TEI-Datei (normal und Formular)."""
     t = local(node)
-    inner = esc(ws(node.text))
+    inner = esc(node.text or "")
     for c in node:
-        inner += tei_html(c) + esc(ws(c.tail))
+        inner += tei_html(c) + esc(c.tail or "")
     if t == "lb":
-        return "<br>\n"
+        return "<br>"
     if t == "pb":
         return ""
     if t == "del":
@@ -271,7 +270,7 @@ def viewer_html(p, book_pages, mmv, title, description, canonical, static, ed_ti
     return f"""{head(title, canonical, description, css=("base", "viewer"))}
 <body>
 
-{header(ed_title)}
+{header(ed_title, "/" + p.book)}
 
 <div id="layout">
 
@@ -469,9 +468,33 @@ def load_konkordanz(edition):
     return out
 
 
+# Seiten, auf denen die Edition nicht beginnen soll: der moderne Deckel von KB-E2 / GB-C (Scan 1, 2),
+# der in der Edition vor GB-C 081 steht.
+NOT_START = {("GB-C", "001"), ("GB-C", "002")}
+
+
+def load_section_years(eds):
+    """Jahresangaben der zeitlichen Abschnitte aus data/abschnitte.csv (siehe build/abschnitte.py),
+    zugeordnet über die Reihenfolge; der erste Eintrag jedes Abschnitts muss übereinstimmen."""
+    f = ROOT / "data" / "abschnitte.csv"
+    rows = {}
+    with open(f, encoding="utf-8") as fh:
+        for r in csv.DictReader(fh):
+            rows.setdefault(r["Band"], []).append(r)
+    for key, ed in eds.items():
+        secs = [s for p in ed.pages for s in p.sections]
+        rs = rows.get(key, [])
+        firsts = [s.entries[0].eid if s.entries else "" for s in secs]
+        if len(rs) != len(secs) or any(a != r["Erster Eintrag"] for a, r in zip(firsts, rs)):
+            print(f"WARNUNG: {f.name} passt nicht zu {key}.xml, Jahre bleiben leer", file=sys.stderr)
+            continue
+        for s, r in zip(secs, rs):
+            s.year = r["Jahr"]
+
+
 def start_page(pages):
     """Erste Seite mit Text (Überschrift oder Eintrag); dorthin führen Startseite und Bandübersicht."""
-    return next((p for p in pages if p.entries or p.headings), pages[0])
+    return next((p for p in pages if (p.entries or p.headings) and (p.book, p.label) not in NOT_START), pages[0])
 
 
 def overview(out, key, title, pages, parts_note, sitemap):
@@ -520,7 +543,8 @@ def overview(out, key, title, pages, parts_note, sitemap):
 <p>Die Tabelle ist eine gekürzte und ergänzte Fassung der <a href="/edition/seitenkonkordanz">Seitenkonkordanz</a>:
 ohne Scan-Nummern und Kommentare, die arabische und lateinische Foliierung in einer Spalte;
 ergänzt um die Zahl der Einträge sowie um die Buchstaben- und Jahresabschnitte, die auf der Seite beginnen.
-Das Jahr eines Abschnitts ist aus den Daten seiner Einträge bestimmt (das häufigste Jahr, bei Abschnitten ohne Einträge aus der Überschrift) und kann in Einzelfällen abweichen.
+Jahr ist das Jahr, mit dem ein zeitlicher Abschnitt beginnt, nach den Jahresangaben der Bearbeitung
+(bei GB-C und GB-D aus der Überschrift gelesen). Einträge eines Abschnitts können auch aus späteren Jahren stammen.
 Die vollständige Konkordanz: {csvs}.</p>
 <table class="konkordanz">
 <thead><tr><th>Seite</th><th>Zählung Helmchen</th><th>Foliierung</th><th>Einträge</th><th>Buchstabe</th><th>Jahr</th></tr></thead>
@@ -648,6 +672,7 @@ def main():
             shutil.copy2(src, out_dir / s)
     out = Out(out_dir)
     eds = model.load_all(ROOT / "data")
+    load_section_years(eds)
     books = model.books(eds)
     sitemap = ["/", "/suche"]
     build_info(out, sitemap)

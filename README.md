@@ -48,11 +48,13 @@ die TEI-Datei aus `data/`.
 ├── build/
 │   ├── build.py                       erzeugt _site/
 │   ├── model.py                       Seiten- und Eintragsmodell aus den TEI-Dateien
-│   └── serve.py                       lokaler Testserver mit GitHub-Pages-Verhalten
+│   ├── serve.py                       lokaler Testserver mit GitHub-Pages-Verhalten
+│   └── abschnitte.py                  einmalig: Jahresangaben aus den internen Dateien
 ├── css/, js/, lib/                    werden kopiert
 ├── data/
 │   ├── KB-E.xml, KB-E2_GB-C.xml, GB-D.xml, GB-E.xml   TEI-Edition
 │   ├── search-index.json              erzeugt von build-search-index.py
+│   ├── abschnitte.csv                 Jahr jedes zeitlichen Abschnitts (erzeugt von build/abschnitte.py)
 │   └── konkordanz/*.csv               Seitenkonkordanz (aus medieval-vienna/gesamt übernommen)
 └── pages/                             Markdown-Infoseiten
 ```
@@ -60,6 +62,18 @@ die TEI-Datei aus `data/`.
 Die Hausbiografien kommen aus dem Repository `mapping-medieval-vienna/daten`
 (`haeuser/biografien/*.md`). Nach Änderungen dort muss die Website neu gebaut werden:
 unter *Actions → Deploy to GitHub Pages → Run workflow*.
+
+Die TEI-Dateien der Website haben an den zeitlichen Abschnitten keine Jahresangabe. Sie steht in
+`data/abschnitte.csv`, einmalig aus den internen Formular-Dateien übernommen (`<note>`, bei GB-C und
+GB-D aus der Überschrift gelesen). Der Build ordnet die Zeilen über die Reihenfolge der Abschnitte zu
+und warnt, wenn der erste Eintrag eines Abschnitts nicht passt. Wenn neue TEI-Dateien die Jahresangaben
+selbst enthalten, kann die Tabelle entfallen.
+
+## Offene Punkte
+
+- Im statischen Text der Seiten die vollständige Formularansicht ausgeben, mit Zeilenumbrüchen.
+- Der Viewer baut für einzelne Einträge im Browser ein eigenes TEI zusammen; das sollte überdacht werden.
+- Angaben zu Urheberschaft und Lizenz in den einzelnen HTML-Dateien und in den TEI-Dateien?
 
 ## Lokale Entwicklung
 

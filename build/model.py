@@ -84,46 +84,50 @@ def roman(s):
     return v
 
 
+TENS = [("vices", 20), ("tricesim", 30), ("trices", 30), ("quadrages", 40), ("quinquages", 50),
+        ("sexages", 60), ("sexeages", 60), ("septuages", 70), ("octuages", 80), ("octoges", 80), ("nonages", 90)]
+UNITS = [("primo", 1), ("secundo", 2), ("tercio", 3), ("tertio", 3), ("quarto", 4), ("quinto", 5),
+         ("sexto", 6), ("septimo", 7), ("octavo", 8), ("nono", 9)]
+
+
 def heading_year(text):
-    """Jahr aus einer Abschnittsüberschrift wie „Anno domini Mº ccccº xxº“ oder „Anno etc. xxxviᵗº“
-    (nur für Abschnitte ohne datierte Einträge)."""
+    """Jahr aus einer Abschnittsüberschrift: „Anno domini Mº ccccº xxº“, „Anno etc. lxxii“,
+    „Anno etc. xliiᵈº“, „Anno … vicesimo primo“, „Anno 1438“. Leer, wenn keine Jahresangabe."""
     t = text.lower()
-    m = re.search(r"anno\b(.*)", t)
-    if not m:
-        return ""
-    rest = m.group(1)
+    m = re.search(r"\ban+o\b(.*)", t, flags=re.S)          # auch „Ano etc.“
+    if m:
+        rest = m.group(1)
+    else:
+        # ohne „Anno“: nur eine Jahreszahl mit Hochzeichen am Ende, „… Eslorn lxiº“, „… 72 No“
+        m = re.search(r"(?<![a-z])([ivxlc]+[ᵃ-ᶻᴹ]*[º°]|[ivxlc]+t?o\b|\d\d)[^a-z]*(?:no)?\s*$", t)
+        if not m:
+            return ""
+        rest = " " + m.group(1)
     m = re.search(r"\b(1[45]\d\d)\b", rest) or re.search(r"\b(\d\d)\b", rest)
     if m:
         return m.group(1) if len(m.group(1)) == 4 else "14" + m.group(1)
-    for tok in re.findall(r"\b([ivxlc]+)[ᵗᵐ]?[º°]", rest):
-        if tok.startswith("cccc") or tok in ("m",):
-            continue
-        v = roman(tok)
+    for m in re.finditer(r"(?<![a-z])([ivxlc]+)(?=[^a-z]|t?o\b|$)", rest):
+        v = roman(m.group(1))
         if 0 < v < 100:
+            after = re.match(r"[^a-z]*([a-z]+)", rest[m.end():])
+            if v % 10 == 0 and after:
+                v += next((u for k, u in UNITS if after.group(1) == k), 0)   # „lx primo“
             return str(1400 + v)
+    words = re.sub(r"[^a-z]", "", rest)
+    tens = next((v for k, v in TENS if k in words), 0)
+    units = next((v for k, v in UNITS if k in words), 0)
+    if tens:
+        return str(1400 + tens + units)
     return ""
 
 
 @dataclass
 class Section:
-    """Zeitlicher Abschnitt (div type="section-temporal"). Die TEI-Dateien der Website tragen
-    am Abschnitt kein Jahr; es wird aus den Daten der Einträge bestimmt."""
+    """Zeitlicher Abschnitt (div type="section-temporal"). Das Jahr steht nicht in den TEI-Dateien
+    der Website; build.py übernimmt es aus data/abschnitte.csv."""
     page: "Page"
     entries: list = field(default_factory=list)
-
-    note: str = ""
-    heading: str = ""
-
-    @property
-    def year(self):
-        """Jahresangabe des Abschnitts (<note>), sonst das häufigste Jahr der Einträge. Das passt
-        zum internen Datenstand in rund 95 % der Abschnitte; Abschnitte ohne Einträge bleiben leer."""
-        if self.note:
-            return self.note
-        ys = [e.year for e in self.entries if e.year]
-        if not ys:
-            return heading_year(self.heading)
-        return max(sorted(set(ys)), key=ys.count)
+    year: str = ""
 
 
 @dataclass
@@ -225,9 +229,7 @@ def load_edition(data_dir, key):
                 if words:
                     state["page"].letters.append(words[0])
             elif node.get("type") == "section-temporal":
-                n = next((c for c in node if local(c) == "note"), None)
-                sec = Section(state["page"], note=" ".join("".join(n.itertext()).split()) if n is not None else "",
-                              heading=heading_text(h) if h is not None else "")
+                sec = Section(state["page"])
                 state["page"].sections.append(sec)
                 state["section"] = sec
         if t == "head" and state["page"] is not None and node.get("type", "").startswith("heading"):

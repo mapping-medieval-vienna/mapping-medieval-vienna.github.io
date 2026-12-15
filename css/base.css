@@ -41,3 +41,7 @@ html, body {
 /* Titel im Kopf als Link zur Startseite */
 #site-header a#site-title { color: #fff; opacity: 1; font-size: 15px; }
 #site-header a + a { margin-left: 0.5rem; }
+
+/* Bandtitel im Kopf: Link zur Übersicht des Bandes */
+#site-header a#edition-title { font-family: inherit; font-size: inherit; opacity: 0.9; }
+#site-header a#edition-title:hover { opacity: 1; text-decoration: underline; }

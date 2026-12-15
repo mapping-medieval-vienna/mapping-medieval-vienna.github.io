@@ -275,7 +275,9 @@ function showPage(idx, pushHistory = true, keepTitle = false) {
     history.pushState({ idx }, "", "/" + book + "/" + label + location.search);
   }
   if (!keepTitle) document.title = book + " " + label + " – " + BOOK_TITLES[book] + " – Mapping Medieval Vienna";
-  document.getElementById("edition-title").textContent = BOOK_TITLES[book];
+  const edTitle = document.getElementById("edition-title");
+  edTitle.textContent = BOOK_TITLES[book];
+  edTitle.href = "/" + book;
 
   // Update nav highlight
   document.querySelectorAll(".page-link").forEach((el, i) => el.classList.toggle("active", i === idx));
