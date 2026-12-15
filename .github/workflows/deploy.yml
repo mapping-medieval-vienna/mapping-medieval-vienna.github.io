@@ -35,7 +35,7 @@ jobs:
 
       - name: Build site
         run: |
-          pip install markdown
+          pip install markdown-it-py
           python3 build/build.py --daten _daten --out _site
 
       - name: Setup Pages

@@ -11,7 +11,7 @@ Für die online-Edition wird die Formularstruktur durch ein Skript in das bei di
 
 ## Formular-Slots
 
-Der Text jedes Eintrags wird in seine Formular-Slots aufgeteilt und die jeweiligen Rollen der Slots markiert. Ein einfaches Beispiel aus dem Kaufbuch E ist [KB-E 013-2](viewer.html?e=KB-E#13):
+Der Text jedes Eintrags wird in seine Formular-Slots aufgeteilt und die jeweiligen Rollen der Slots markiert. Ein einfaches Beispiel aus dem Kaufbuch E ist [KB-E 013-2](/KB-E/013):
 
 ```
 ⓋAgnes von Lincz

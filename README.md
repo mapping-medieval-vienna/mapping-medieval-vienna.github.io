@@ -65,7 +65,7 @@ unter *Actions → Deploy to GitHub Pages → Run workflow*.
 
 ```bash
 git clone https://github.com/mapping-medieval-vienna/daten ../daten
-pip install markdown
+pip install markdown-it-py
 python3 build/build.py --daten ../daten
 python3 build/serve.py
 ```
@@ -97,4 +97,4 @@ Links im alten Format (`info.html?p=…`, `viewer.html?…`) werden beim Bauen u
 Alle Bibliotheken sind lokal eingebunden, kein CDN:
 
 - [OpenSeadragon 4.1](https://openseadragon.github.io/) – IIIF-Faksimile-Viewer
-- [Python-Markdown](https://python-markdown.github.io/) – beim Bauen
+- [markdown-it-py](https://markdown-it-py.readthedocs.io/) – beim Bauen

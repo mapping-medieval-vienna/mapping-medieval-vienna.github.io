@@ -17,10 +17,10 @@ Für die Wissenschaft bedeutet dies, dass tausende Nennungen von Personen und Im
 
 Bei den von uns edierten Grundbüchern handelt es sich um die heute im Wiener Stadt- und Landesarchiv befindlichen Handschriften Kaufbuch E und Gewerbuch ("Gewährbuch") C, D und E. Das Kaufbuch E wurde in zwei Teile aufgetrennt und der zweite Teil (von uns als Kaufbuch E2 bezeichnet) mit dem Gewerbuch C zusammengebunden; die Edition folgt dieser Überlieferungssituation.
 
-* WStLA Einzelstück 2.1.2.1.B1.6a - [Kaufbuch E](viewer.html?e=KB-E)
-* WStLA Einzelstück 2.1.2.1.B1.6b.1 - [Kaufbuch E2](viewer.html?e=KB-E2_GB-C#3)<br/>
-WStLA Einzelstück 2.1.2.1.B1.6b.2 - [Gewerbuch C](viewer.html?e=KB-E2_GB-C#81)
-* WStLA Einzelstück 2.1.2.1.B1.7 - [Gewerbuch D](viewer.html?e=GB-D)
-* WStLA Einzelstück 2.1.2.1.B1.8 - [Gewerbuch E](viewer.html?e=GB-E)
+* WStLA Einzelstück 2.1.2.1.B1.6a - [Kaufbuch E](/KB-E)
+* WStLA Einzelstück 2.1.2.1.B1.6b.1 - [Kaufbuch E2](/KB-E2)<br/>
+WStLA Einzelstück 2.1.2.1.B1.6b.2 - [Gewerbuch C](/GB-C)
+* WStLA Einzelstück 2.1.2.1.B1.7 - [Gewerbuch D](/GB-D)
+* WStLA Einzelstück 2.1.2.1.B1.8 - [Gewerbuch E](/GB-E)
 
-Weitere Details zur Edition finden Sie unter [Über die Edition](info.html?p=edition/ueber-die-edition).
+Weitere Details zur Edition finden Sie unter [Über die Edition](/edition).

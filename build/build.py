@@ -28,8 +28,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
-import markdown
-from markdown.extensions.toc import TocExtension
+from markdown_it import MarkdownIt
 
 sys.path.insert(0, str(Path(__file__).parent))
 import model  # noqa: E402
@@ -53,6 +52,7 @@ INFO = [
     ("Edition", [
         ("edition/ueber-die-edition", "edition", "Über die Edition", False),
         ("edition/seitenkonkordanz", "edition/seitenkonkordanz", "Seitenkonkordanz", False),
+        ("edition/zitieren", "edition/zitieren", "Zitieren", False),
     ]),
     ("Auswertung", [
         ("auswertung/ueber-die-auswertung", "auswertung", "Über die Auswertung", False),
@@ -122,7 +122,6 @@ def header(extra_title=""):
   {t}
   <span id="header-sep"></span>
   <a href="/suche">Suche</a>
-  <a href="/">Startseite</a>
   <a href="/impressum">Impressum</a>
   <a href="/datenschutz">Datenschutz</a>
 </header>"""
@@ -214,13 +213,19 @@ def rewrite_links(htmltext, bios=None):
 
 # ── TEI -> statisches HTML (nur für Suchmaschinen und ohne JavaScript) ──────
 
+def ws(text):
+    return re.sub(r"\s+", " ", text or "")
+
+
 def tei_html(node):
+    """Lesetext für Suchmaschinen und Browser ohne JavaScript; der Viewer ersetzt ihn
+    beim Laden durch die volle Darstellung aus der TEI-Datei (normal und Formular)."""
     t = local(node)
-    inner = esc(node.text or "")
+    inner = esc(ws(node.text))
     for c in node:
-        inner += tei_html(c) + esc(c.tail or "")
+        inner += tei_html(c) + esc(ws(c.tail))
     if t == "lb":
-        return "<br>"
+        return "<br>\n"
     if t == "pb":
         return ""
     if t == "del":
@@ -400,8 +405,24 @@ def slugify(value, separator="-"):
     return v.strip(separator)
 
 
+MD = MarkdownIt("commonmark", {"html": True}).enable("table").enable("strikethrough")
+
+
 def render_md(md_text):
-    return markdown.markdown(md_text, extensions=["tables", "fenced_code", TocExtension(slugify=slugify)])
+    """Markdown wie GitHub/marked: Listen dürfen ohne Leerzeile auf einen Absatz folgen."""
+    out = MD.render(md_text)
+    seen = {}
+
+    def add_id(m):
+        text = html.unescape(re.sub(r"<[^>]+>", "", m.group(2)))
+        slug = slugify(text) or "abschnitt"
+        if slug in seen:
+            seen[slug] += 1
+            slug = f"{slug}-{seen[slug]}"
+        else:
+            seen[slug] = 0
+        return f'<h{m.group(1)} id="{slug}">{m.group(2)}</h{m.group(1)}>'
+    return re.sub(r"<h([1-6])>(.*?)</h\1>", add_id, out, flags=re.S)
 
 
 def decorate(htmltext):
@@ -448,6 +469,11 @@ def load_konkordanz(edition):
     return out
 
 
+def start_page(pages):
+    """Erste Seite mit Text (Überschrift oder Eintrag); dorthin führen Startseite und Bandübersicht."""
+    return next((p for p in pages if p.entries or p.headings), pages[0])
+
+
 def overview(out, key, title, pages, parts_note, sitemap):
     konk = {}
     for ed in {p.edition for p in pages}:
@@ -461,41 +487,60 @@ def overview(out, key, title, pages, parts_note, sitemap):
     for b in book_keys:
         sig, url, yrs = ARCHIVE[b]
         meta.append(f'<li>{esc(BOOK_TITLES[b])} ({esc(b)}), {yrs}: WStLA Einzelstück <a href="{url}">{sig}</a></li>')
-    first = next((p for p in pages if p.entries), pages[0])
+    if len(book_keys) == 1:
+        opener = f'<a href="{start_page(pages).path}">Edition öffnen</a>'
+    else:
+        opener = "Edition öffnen: " + " · ".join(
+            f'<a href="{start_page([p for p in pages if p.book == b]).path}">{esc(BOOK_TITLES[b])}</a>'
+            for b in book_keys)
     rows = []
     last_book = None
     for p in pages:
         if len(book_keys) > 1 and p.book != last_book:
-            rows.append(f'<tr class="konk-book"><th colspan="5">{esc(BOOK_TITLES[p.book])} ({esc(p.book)})</th></tr>')
+            rows.append(f'<tr class="konk-book"><th colspan="6">{esc(BOOK_TITLES[p.book])} ({esc(p.book)})</th></tr>')
             last_book = p.book
         k = konk[p.edition].get(p.n, {})
         fol = " / ".join(x for x in (k.get("Foliierung ar.", ""), k.get("Foliierung lat.", "")) if x.strip())
-        ents = [e for e, _ in p.entries]
-        ent = ""
-        if ents:
-            ent = f"{len(ents)}"
-        sect = "; ".join(h[:60] + ("…" if len(h) > 60 else "") for h in p.headings)
+        ent = str(len(p.entries)) if p.entries else ""
+        years = []
+        for sec in p.sections:
+            if sec.year and sec.year not in years:
+                years.append(sec.year)
         rows.append(f'<tr><td><a href="{p.path}">{esc(p.book)} {esc(p.label)}</a></td>'
                     f'<td>{esc(k.get("Zählung Helmchen", ""))}</td><td>{esc(fol)}</td>'
-                    f'<td class="num">{ent}</td><td>{esc(sect)}</td></tr>')
+                    f'<td class="num">{ent}</td><td>{esc(", ".join(p.letters))}</td><td>{esc(", ".join(years))}</td></tr>')
     csvs = " · ".join(f'<a href="/data/konkordanz/{ed}.csv">{ed}.csv</a>' for ed in sorted(konk))
     body = f"""<h1>{esc(title)}</h1>
 <ul>
 {"".join(meta)}
 </ul>
-<p>{len(pages)} Seiten, {n_entries} Einträge. <a href="{first.path}">Edition ab Seite {esc(first.book)} {esc(first.label)} öffnen</a>.</p>
+<p>{len(pages)} Seiten, {n_entries} Einträge. {opener}</p>
 {parts_note}
 <h2 id="konkordanz">Seiten und Konkordanz</h2>
-<p>Die Spalte „Zählung Helmchen“ zählt alle Blätter des Bandes, die Foliierung ist die im Band eingetragene.
-Die Konkordanz als Tabelle: {csvs}. Erläuterungen: <a href="/edition/seitenkonkordanz">Seitenkonkordanz</a>.</p>
+<p>Die Tabelle ist eine gekürzte und ergänzte Fassung der <a href="/edition/seitenkonkordanz">Seitenkonkordanz</a>:
+ohne Scan-Nummern und Kommentare, die arabische und lateinische Foliierung in einer Spalte;
+ergänzt um die Zahl der Einträge sowie um die Buchstaben- und Jahresabschnitte, die auf der Seite beginnen.
+Das Jahr eines Abschnitts ist aus den Daten seiner Einträge bestimmt (das häufigste Jahr, bei Abschnitten ohne Einträge aus der Überschrift) und kann in Einzelfällen abweichen.
+Die vollständige Konkordanz: {csvs}.</p>
 <table class="konkordanz">
-<thead><tr><th>Seite</th><th>Zählung Helmchen</th><th>Foliierung</th><th>Einträge</th><th>Abschnitt</th></tr></thead>
+<thead><tr><th>Seite</th><th>Zählung Helmchen</th><th>Foliierung</th><th>Einträge</th><th>Buchstabe</th><th>Jahr</th></tr></thead>
 <tbody>
 {chr(10).join(rows)}
 </tbody>
 </table>"""
     out.write(key, info_page(key, title, body, description=f"{title}: Übersicht, Seiten und Konkordanz der digitalen Edition"))
     sitemap.append("/" + key)
+
+
+def build_index(out_dir, books):
+    """Die Karten der Startseite führen wie die Bandübersichten zur ersten Seite mit Text."""
+    f = out_dir / "index.html"
+    t = f.read_text(encoding="utf-8")
+    for b, pages in books.items():
+        t, n = re.subn(rf'(class="edition-card" href=")/{re.escape(b)}/[0-9]+(")',
+                       rf"\g<1>{start_page(pages).path}\g<2>", t)
+        assert n == 1, b
+    f.write_text(t, encoding="utf-8")
 
 
 def build_overviews(out, eds, books, sitemap):
@@ -516,6 +561,20 @@ def build_overviews(out, eds, books, sitemap):
 
 # ── Hausbiografien ──────────────────────────────────────────────────────────
 
+def house_description(md):
+    """Objekt und Lage: der erste Absatz nach „## Hausbiographie“, Zeilen mit „; “ verbunden.
+    Beginnt die Biografie gleich mit den Besitzern (Zeilen mit Eintragslinks), gibt es keine Angabe."""
+    m = re.search(r"^## Hausbiographie[ \t]*\n+((?:[^\n]+\n?)+)", md, flags=re.M)
+    if not m:
+        return ""
+    lines = [l.strip() for l in m.group(1).splitlines()]
+    if any("<a " in l for l in lines):
+        return ""
+    lines = [l.replace("**", "") for l in lines if l and not l.startswith("#")]
+    desc = "; ".join(lines).replace(":; ", ": ")
+    return desc if len(desc) <= 160 else desc[:159].rstrip() + "…"
+
+
 def build_houses(out, daten, sitemap):
     src = Path(daten) / "haeuser" / "biografien"
     files = sorted(src.glob("DB*.md"))
@@ -524,8 +583,7 @@ def build_houses(out, daten, sitemap):
     for f in files:
         md = f.read_text(encoding="utf-8")
         md = md.replace("info.html?p=auswertung/haeuser", "/haeuser")
-        m = re.search(r"^## Hausbiographie\s*\n+([^\n]+)", md, flags=re.M)
-        desc = m.group(1).strip() if m else ""
+        desc = house_description(md)
         body = decorate(rewrite_links(render_md(md), bios))
         title = f.stem + (f" – {desc}" if desc else "") + " – Hausbiografie"
         out.write(f"haeuser/{f.stem}", info_page(f"haeuser/{f.stem}", title, body,
@@ -594,6 +652,7 @@ def main():
     sitemap = ["/", "/suche"]
     build_info(out, sitemap)
     build_overviews(out, eds, books, sitemap)
+    build_index(out_dir, books)
     build_houses(out, a.daten, sitemap)
     build_viewer(out, eds, books, sitemap)
     build_redirects(out)

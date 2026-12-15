@@ -1,0 +1,22 @@
+# Zitieren
+
+Seiten und Einträge der Edition haben dauerhafte Adressen, die zitiert werden können:
+
+| | Beispiel |
+|---|---|
+| Seite | https://mapping-medieval-vienna.github.io/GB-E/0449 |
+| Eintrag | https://mapping-medieval-vienna.github.io/GB-E/0449-3 |
+
+Die Nummer hinter dem Bindestrich zählt die Einträge, die auf der Seite beginnen. Ein Eintrag, der auf der nächsten Seite weitergeht, wird mit der Seite zitiert, auf der er beginnt.
+
+Vorschlag für die Kurzform:
+
+> Mapping Medieval Vienna, Gewerbuch E, Eintrag 0449-3, https://mapping-medieval-vienna.github.io/GB-E/0449-3 (abgerufen am 15.12.2026).
+
+Eine Adresse findet man in der Edition am Kopf jedes Eintrags: Die Eintragsnummer ist ein Link auf den Eintrag.
+
+Für die Bände gelten die Kürzel KB-E, KB-E2, GB-C, GB-D und GB-E. Die Seiten von Kaufbuch E2 können in beiden Zählungen zitiert werden: mit der Zählung, die Kaufbuch E fortsetzt (/KB-E2/527-1), oder mit der Zählung im gebundenen Band (/KB-E2/021-1). Siehe die Übersicht [Kaufbuch E2 / Gewerbuch C](/KB-E2_GB-C).
+
+Für Verweise auf das Original stehen die Signaturen des Wiener Stadt- und Landesarchivs und die Foliierung jeder Seite in den Übersichten der Bände: [KB-E](/KB-E), [KB-E2 / GB-C](/KB-E2_GB-C), [GB-D](/GB-D), [GB-E](/GB-E).
+
+Die Hausbiografien und Haus-IDs sind noch in Bearbeitung; ihre Adressen können sich noch ändern.

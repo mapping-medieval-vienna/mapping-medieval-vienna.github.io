@@ -2,7 +2,7 @@
 
 TODO: aktualisieren
 
-Für die Auswertung muss die [Formular-Ansicht](info.html?p=auswertung/formular-ansicht) erstellt werden.
+Für die Auswertung muss die [Formular-Ansicht](/auswertung/formular-ansicht) erstellt werden.
 Konkret müssen die Einträge in Formular-Slots aufgeteilt und die Rollen der Slots markiert werden. Anschließend müssen die Angaben in den Slots normalisiert und mit kontrolliertem Vokabular und IDs versehen werden. 
 
 Die diplomatische Version und die Formularversion sind in getrennten Dateien. Mit einem Skript wird regelmäßig kontrolliert, ob der zugrundeliegende Text in beiden Dateien noch identisch ist. 

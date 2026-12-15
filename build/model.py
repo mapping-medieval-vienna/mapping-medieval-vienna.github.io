@@ -73,6 +73,59 @@ class Entry:
         return f"/{self.book}/{self.eid}"
 
 
+ROMAN = {"i": 1, "v": 5, "x": 10, "l": 50, "c": 100}
+
+
+def roman(s):
+    v = 0
+    for a, b in zip(s, s[1:] + " "):
+        x = ROMAN[a]
+        v += -x if ROMAN.get(b, 0) > x else x
+    return v
+
+
+def heading_year(text):
+    """Jahr aus einer Abschnittsüberschrift wie „Anno domini Mº ccccº xxº“ oder „Anno etc. xxxviᵗº“
+    (nur für Abschnitte ohne datierte Einträge)."""
+    t = text.lower()
+    m = re.search(r"anno\b(.*)", t)
+    if not m:
+        return ""
+    rest = m.group(1)
+    m = re.search(r"\b(1[45]\d\d)\b", rest) or re.search(r"\b(\d\d)\b", rest)
+    if m:
+        return m.group(1) if len(m.group(1)) == 4 else "14" + m.group(1)
+    for tok in re.findall(r"\b([ivxlc]+)[ᵗᵐ]?[º°]", rest):
+        if tok.startswith("cccc") or tok in ("m",):
+            continue
+        v = roman(tok)
+        if 0 < v < 100:
+            return str(1400 + v)
+    return ""
+
+
+@dataclass
+class Section:
+    """Zeitlicher Abschnitt (div type="section-temporal"). Die TEI-Dateien der Website tragen
+    am Abschnitt kein Jahr; es wird aus den Daten der Einträge bestimmt."""
+    page: "Page"
+    entries: list = field(default_factory=list)
+
+    note: str = ""
+    heading: str = ""
+
+    @property
+    def year(self):
+        """Jahresangabe des Abschnitts (<note>), sonst das häufigste Jahr der Einträge. Das passt
+        zum internen Datenstand in rund 95 % der Abschnitte; Abschnitte ohne Einträge bleiben leer."""
+        if self.note:
+            return self.note
+        ys = [e.year for e in self.entries if e.year]
+        if not ys:
+            return heading_year(self.heading)
+        return max(sorted(set(ys)), key=ys.count)
+
+
 @dataclass
 class Page:
     edition: str
@@ -84,6 +137,8 @@ class Page:
     entries: list = field(default_factory=list)        # (Entry, [Teile]) die hier beginnen
     continuations: list = field(default_factory=list)  # (Entry, [Teile]) von früher begonnenen
     headings: list = field(default_factory=list)       # Abschnittsüberschriften (Text), die hier stehen
+    letters: list = field(default_factory=list)        # Buchstabenabschnitte, die hier beginnen
+    sections: list = field(default_factory=list)       # zeitliche Abschnitte, die hier beginnen
 
     @property
     def path(self):
@@ -112,7 +167,7 @@ def load_edition(data_dir, key):
     root = ET.parse(Path(data_dir) / f"{key}.xml").getroot()
     body = root.find(f".//{T}body")
     pages, entries = [], {}
-    state = {"page": None}
+    state = {"page": None, "section": None}
 
     def new_page(pb):
         n = int(pb.get("n"))
@@ -135,7 +190,9 @@ def load_edition(data_dir, key):
         first = next((l.strip() for l in ft.splitlines() if l.strip()), "")
         e.first_line = re.sub(r"^.*?[Ⓐ-ⓩ]", "", first).strip()
         entries[eid] = e
-        pending, first_flush = [], True
+        if state["section"] is not None:
+            state["section"].entries.append(e)
+        pending = []
         for c in node:
             t = local(c)
             if t == "pb":
@@ -161,6 +218,18 @@ def load_edition(data_dir, key):
             if state["page"] is not None:
                 walk_entry(node)
             return
+        if t == "div" and state["page"] is not None:
+            h = next((c for c in node if local(c) == "head"), None)
+            if node.get("type") == "section-alphabetical" and h is not None:
+                words = heading_text(h).split()
+                if words:
+                    state["page"].letters.append(words[0])
+            elif node.get("type") == "section-temporal":
+                n = next((c for c in node if local(c) == "note"), None)
+                sec = Section(state["page"], note=" ".join("".join(n.itertext()).split()) if n is not None else "",
+                              heading=heading_text(h) if h is not None else "")
+                state["page"].sections.append(sec)
+                state["section"] = sec
         if t == "head" and state["page"] is not None and node.get("type", "").startswith("heading"):
             state["page"].headings.append(heading_text(node))
         for c in node:

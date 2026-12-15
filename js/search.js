@@ -168,10 +168,10 @@ function runSearch() {
         ...(r.norm_von    || []),
         ...(r.norm_an     || []),
         ...(r.norm_objekt || []),
-        ...(r.objIds      || []),
+        ...(r.objIds      || []).map(normVnhd),   // IDs wie die Eingabe normalisieren (DB0070 → db0070)
         ...(r.norm_lage   || []),
         ...(r.norm_neben  || []),
-        ...(r.nebenIds    || []),
+        ...(r.nebenIds    || []).map(normVnhd),
       ].join(' ');
       if (!haystack.includes(qFuzzy)) return false;
     }
