@@ -7,13 +7,13 @@ Viele Einträge der Grundbücher nennen den Preis, um den ein Haus den Besitzer 
 - [preise.xlsx](/data/preise/preise.xlsx) (Excel)
 - [preise.csv](/data/preise/preise.csv) (CSV, UTF-8)
 
-Stand: 6. Januar 2026. Erstellt von Wolfgang Schmidle.
+Stand: 16. Dezember 2026. Erstellt von Wolfgang Schmidle.
 
 Die Tabelle hat eine Zeile für jeden der 9.579 Einträge der Edition (1420–1517). 4.522 Einträge nennen einen Preis, 287 weitere eine Summe ohne Betrag („umb ain Summa gelts“). 8.876 Einträge nennen eine Gebühr.
 
 Zitiervorschlag:
 
-> Wolfgang Schmidle, Preise in den Wiener Grundbüchern 1420–1517, in: Mapping Medieval Vienna, https://mapping-medieval-vienna.github.io/auswertung/preise (Stand: 6.1.2026).
+> Wolfgang Schmidle, Preise in den Wiener Grundbüchern 1420–1517, in: Mapping Medieval Vienna, https://mapping-medieval-vienna.github.io/auswertung/preise (Stand: 16.12.2026).
 
 ## Spalten
 
@@ -24,7 +24,7 @@ Zitiervorschlag:
 | lage | Lage des Hauses, vereinheitlicht |
 | jahr | Jahr des Eintrags |
 | hypothek | ja, wenn der Eintrag Belastungen des Hauses nennt (Grunddienst, Burgrecht) |
-| typen | Art des Geschäfts nach dem Formular: verkauf, kauf, überschreibung, schenkung, erbe, kredit |
+| typen | Art des Geschäfts nach dem Formular: kauf, überschreibung, schenkung, erbe, kredit. Die Gewerbücher formulieren einen Kauf aus Sicht der Käufer („mit kauf an sy komen“), die Kaufbücher aus Sicht der Verkäufer („hat verkaufft“); die Tabelle nennt beides kauf |
 | gebühr | Gebühr wie im Eintrag angegeben, in Pfund, Schilling und Pfennig |
 | std-geb | Gebühr in Pfennig |
 | preis | Preis wie im Eintrag angegeben, in Zahlen |
@@ -35,12 +35,31 @@ Zitiervorschlag:
 ## Währungen und Umrechnung
 
 - 1 Pfund (tl.) = 8 Schilling (s.) = 240 Pfennig (d.), Wiener Pfennige.
-- Preise in Gulden (G; UG ungarische, RG rheinische Gulden) sind mit 1 Gulden = 1⅓ Pfund umgerechnet.
+- Preise in Gulden (G; UG ungarische, RG rheinische Gulden) sind in std-preis vorläufig einheitlich mit 1 Gulden = 1⅓ Pfund (320 Pfennig) umgerechnet. Das ist eine Vereinfachung: Der Kurs war nicht konstant, und schon die wenigen Kursangaben in den Grundbüchern weichen davon ab (siehe unten).
 - Nennt ein Eintrag mehrere Beträge („1700 tl. / 2100 tl.“), ist std-preis ihr Mittelwert.
 - na: Der Eintrag nennt keinen Betrag.
 - Ein Ausrufezeichen oder Fragezeichen nach dem Preis markiert eine unsichere oder auffällige Angabe.
 
+## Wechselkurse in den Grundbüchern
+
+Nur wenige Einträge nennen ausdrücklich, wie ein Gulden in Pfennig gerechnet wird. Alle betreffen ungarische Gulden und stehen in Gewerbuch E:
+
+| Eintrag | Jahr | 1 Gulden = | Wortlaut |
+|---|---|---|---|
+| [GB-E 0272-2](/GB-E/0272-2) | 1482 | 10 s. 10 d. (310 d.)? | den guldein per x s. x |
+| [GB-E 0314-2](/GB-E/0314-2) | 1485 | 10 s. 10 d. (310 d.)? | den gulden per x s. x |
+| [GB-E 0500-1](/GB-E/0500-1) | 1492 | 10 s. 20 d. (320 d.) | den gulden gerait umb x s. xx d. |
+| [GB-E 0531-1](/GB-E/0531-1) | 1494 | 10 s. 20 d. (320 d.) | lxxx gulden hunngrisch i per x s. xx d. |
+| [GB-E 0688-1](/GB-E/0688-1) | 1498 | 1 tl. 80 d. (320 d.) | fur yeden guldein ain phund und achczigk phening |
+| [GB-E 0851-1](/GB-E/0851-1) | 1503 | 11 s. (330 d.) | Aindlef schilling phening fur ainen unngrisch guldein |
+
+„x s. x“ ohne Einheit ist als 10 s. 10 d. gelesen. Für die Bände vor 1474 gibt es keine solche Angabe.
+
 ## Änderungen
+
+Gegenüber dem Stand vom 6. Januar 2026:
+
+- typen: verkauf zu kauf vereinheitlicht.
 
 Gegenüber dem Stand vom 20. November 2025:
 

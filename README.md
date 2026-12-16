@@ -56,7 +56,7 @@ die TEI-Datei aus `data/`.
 │   ├── search-index.json              erzeugt von build-search-index.py
 │   ├── abschnitte.csv                 Jahr jedes zeitlichen Abschnitts (erzeugt von build/abschnitte.py)
 │   ├── konkordanz/*.csv               Seitenkonkordanz (aus medieval-vienna/gesamt übernommen)
-│   └── preise/preise.{csv,xlsx}       Preistabelle (aus medieval-vienna/gesamt, analyse/preise, Stand 6.1.2026)
+│   └── preise/preise.{csv,xlsx}       Preistabelle (aus medieval-vienna/gesamt, analyse/preise, Stand 16.12.2026)
 └── pages/                             Markdown-Infoseiten
 ```
 
