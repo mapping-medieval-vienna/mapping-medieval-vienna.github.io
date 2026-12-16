@@ -35,25 +35,34 @@ Zitiervorschlag:
 ## Währungen und Umrechnung
 
 - 1 Pfund (tl.) = 8 Schilling (s.) = 240 Pfennig (d.), Wiener Pfennige.
-- Preise in Gulden (G; UG ungarische, RG rheinische Gulden) sind in std-preis vorläufig einheitlich mit 1 Gulden = 1⅓ Pfund (320 Pfennig) umgerechnet. Das ist eine Vereinfachung: Der Kurs war nicht konstant, und schon die wenigen Kursangaben in den Grundbüchern weichen davon ab (siehe unten).
+- Preise in Gulden (G; UG ungarische, RG rheinische Gulden) sind in std-preis vorläufig einheitlich mit 1 Gulden = 1⅓ Pfund (320 Pfennig) umgerechnet. Das ist eine Vereinfachung: Der Kurs war nicht konstant, und die Kursangaben in den Grundbüchern weichen davon ab (siehe unten).
 - Nennt ein Eintrag mehrere Beträge („1700 tl. / 2100 tl.“), ist std-preis ihr Mittelwert.
 - na: Der Eintrag nennt keinen Betrag.
 - Ein Ausrufezeichen oder Fragezeichen nach dem Preis markiert eine unsichere oder auffällige Angabe.
 
 ## Wechselkurse in den Grundbüchern
 
-Nur wenige Einträge nennen ausdrücklich, wie ein Gulden in Pfennig gerechnet wird. Alle betreffen ungarische Gulden und stehen in Gewerbuch E:
+Einige Einträge nennen ausdrücklich, wie ein Gulden in Pfennig gerechnet wird. In den Bänden dieser Edition sind es nur sechs, alle in Gewerbuch E. Mehr Angaben enthält das [Satzbuch CD](https://grundbuecher.acdh.oeaw.ac.at/) (Edition des Austrian Centre for Digital Humanities), meist als Alternative zum Preis in Gulden („oder aber fur yeden guldein …“). Alle betreffen ungarische Gulden, außer Satzbuch CD 01777 (Gulden ohne Zusatz).
 
-| Eintrag | Jahr | 1 Gulden = | Wortlaut |
+| Eintrag | Datum | 1 Gulden = | Wortlaut |
 |---|---|---|---|
+| [Satzbuch CD 01096](https://grundbuecher.acdh.oeaw.ac.at/e01096_1444-07-13.html) | 1444-07-13 | 7 s. (210 d.) | fur yeden guldein siben schilling Wienner pfening |
+| [Satzbuch CD 01833](https://grundbuecher.acdh.oeaw.ac.at/e01833_1445-09-27.html) | 1445-09-27 | 7 s. (210 d.) | fur ieden gulden vii s. Wiener d. |
+| [Satzbuch CD 01847](https://grundbuecher.acdh.oeaw.ac.at/e01847_1450-07-27.html) | 1450-07-27 | 7 s. (210 d.) | fur yeden gulden siben schilling Wienner phening |
+| [Satzbuch CD 01448](https://grundbuecher.acdh.oeaw.ac.at/e01448_1453-04-30.html) | 1453-04-30 | 7½ s. (225 d.) | ainen yeden guldein fur achtthalben schilling phenning zu raitten |
+| [Satzbuch CD 01777](https://grundbuecher.acdh.oeaw.ac.at/e01777_1454-03-22.html) | 1454-03-22 | Tageskurs | fur yeden gulden funf Wienner munss als der dieselbig zeit gankch hat |
+| [Satzbuch CD 00747](https://grundbuecher.acdh.oeaw.ac.at/e00747_1455-12-03.html) | 1455-12-03 | 7½ s. (225 d.) schwarze Münze | fur yeden gulden achthalben schilling pfening der swarczen münss |
+| [Satzbuch CD 00082](https://grundbuecher.acdh.oeaw.ac.at/e00082_1457-08-06.html) | 1457-08-06 | 1 tl. 4 d. (244 d.) | für yeden benanten guldein ain phunt und vir phenig |
+| [Satzbuch CD 00817](https://grundbuecher.acdh.oeaw.ac.at/e00817_1461-05-22.html) | 1461-05-22 | Tageskurs | so vil Wienner phening, als dann der guldein zu denselben zeiten gängk hat |
+| [Satzbuch CD 01741](https://grundbuecher.acdh.oeaw.ac.at/e01741_1468-02-17.html) | 1468-02-17 | Tageskurs | so vil munss als er dieselb zeit gilt |
 | [GB-E 0272-2](/GB-E/0272-2) | 1482 | 10 s. 10 d. (310 d.)? | den guldein per x s. x |
-| [GB-E 0314-2](/GB-E/0314-2) | 1485 | 10 s. 10 d. (310 d.)? | den gulden per x s. x |
+| [GB-E 0314-2](/GB-E/0314-2) | 1485-07-01 | 10 s. 10 d. (310 d.)? | den gulden per x s. x |
 | [GB-E 0500-1](/GB-E/0500-1) | 1492 | 10 s. 20 d. (320 d.) | den gulden gerait umb x s. xx d. |
 | [GB-E 0531-1](/GB-E/0531-1) | 1494 | 10 s. 20 d. (320 d.) | lxxx gulden hunngrisch i per x s. xx d. |
 | [GB-E 0688-1](/GB-E/0688-1) | 1498 | 1 tl. 80 d. (320 d.) | fur yeden guldein ain phund und achczigk phening |
 | [GB-E 0851-1](/GB-E/0851-1) | 1503 | 11 s. (330 d.) | Aindlef schilling phening fur ainen unngrisch guldein |
 
-„x s. x“ ohne Einheit ist als 10 s. 10 d. gelesen. Für die Bände vor 1474 gibt es keine solche Angabe.
+„x s. x“ ohne Einheit ist als 10 s. 10 d. gelesen. Die einheitliche Umrechnung in std-preis (320 d.) passt also nur für die 1490er Jahre; in den 1440er Jahren galt ein Gulden nur rund zwei Drittel davon.
 
 ## Änderungen
 
