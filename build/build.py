@@ -284,6 +284,7 @@ def viewer_html(p, book_pages, mmv, title, description, canonical, static, ed_ti
       <div id="pane-controls">
         <button class="nav-btn" id="btn-prev" title="Vorherige Seite">&#8592;</button>
         <button class="nav-btn" id="btn-next" title="Nächste Seite">&#8594;</button>
+        <a id="page-cite" class="cite-link" href="{esc(p.path)}" title="Zitierlink dieser Seite kopieren"><span class="page-cite-label">{esc(p.book)} {esc(p.label)}</span> <span class="cite-icon" aria-hidden="true">&#10697;</span></a>
         <div class="view-toggle">
           <span class="view-toggle-label" id="toggle-label-line">zeilengetreu</span>
           <button class="view-toggle-switch" id="toggle-form" role="switch" aria-checked="false" title="Ansicht wechseln">
@@ -308,6 +309,7 @@ def viewer_html(p, book_pages, mmv, title, description, canonical, static, ed_ti
 <script>window.MMV = {json.dumps(mmv, ensure_ascii=False)};</script>
 <script src="/lib/openseadragon.min.js"></script>
 <script src="/js/viewer.js"></script>
+<script src="/js/cite.js"></script>
 </body>
 </html>
 """
@@ -391,7 +393,7 @@ def info_page(path, title, body, description=None, robots=None):
     </article>
   </main>
 </div>
-
+<script src="/js/cite.js"></script>
 </body>
 </html>
 """
@@ -534,6 +536,7 @@ def overview(out, key, title, pages, parts_note, sitemap):
                     f'<td class="num">{ent}</td><td>{esc(", ".join(p.letters))}</td><td>{esc(", ".join(years))}</td></tr>')
     csvs = " · ".join(f'<a href="/data/konkordanz/{ed}.csv">{ed}.csv</a>' for ed in sorted(konk))
     body = f"""<h1>{esc(title)}</h1>
+<p class="cite-line">Zitierlink: <a class="cite-link" href="/{key}" title="Zitierlink kopieren">{SITE}/{key}</a> <span class="cite-icon" aria-hidden="true">&#10697;</span></p>
 <ul>
 {"".join(meta)}
 </ul>

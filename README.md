@@ -73,6 +73,7 @@ selbst enthalten, kann die Tabelle entfallen.
 
 - Im statischen Text der Seiten die vollständige Formularansicht ausgeben, mit Zeilenumbrüchen.
 - Der Viewer baut für einzelne Einträge im Browser ein eigenes TEI zusammen; das sollte überdacht werden.
+- Zitierlink auch auf den Hausbiografien, sobald die Haus-IDs feststehen.
 - Angaben zu Urheberschaft und Lizenz in den einzelnen HTML-Dateien und in den TEI-Dateien?
 
 ## Lokale Entwicklung

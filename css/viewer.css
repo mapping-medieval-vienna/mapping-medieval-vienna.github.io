@@ -408,3 +408,14 @@ a.page-link { text-decoration: none; }
   overflow-x: hidden;
 }
 #page-nav h3 { white-space: nowrap; }
+
+/* Zitierlink der Seite in der Leiste über dem Transkript */
+#page-cite {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  color: var(--col-muted);
+  text-decoration: none;
+  margin-left: 8px;
+  white-space: nowrap;
+}
+#page-cite:hover { color: var(--col-accent); }

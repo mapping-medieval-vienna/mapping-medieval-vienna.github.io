@@ -205,3 +205,5 @@
   font-size: 14px;
 }
 #info-content table.konkordanz td:first-child { white-space: nowrap; }
+
+.cite-line { font-family: var(--font-ui); font-size: 13px; color: var(--col-muted, #666); }

@@ -43,7 +43,14 @@ function entryBook(entryN) {
   if (edition !== "KB-E2_GB-C") return edition;
   return parseInt(entryN, 10) >= 509 ? "KB-E2" : "GB-C";
 }
-function entryPath(entryN) { return "/" + entryBook(entryN) + "/" + entryN; }
+// Adresse eines Eintrags; KB-E2 in der Zählung, mit der man gekommen ist (527-1, 021-1 oder KB-E/527-1)
+function entryPath(entryN) {
+  const book = entryBook(entryN);
+  if (book !== "KB-E2") return "/" + book + "/" + entryN;
+  const [p, k] = entryN.split("-");
+  const [b, l] = pageRef(parseInt(p, 10) - KB_E2_OFFSET);
+  return "/" + b + "/" + l + "-" + k;
+}
 
 // Pfad /Buch/Seite[-Nr] -> {n, entry} im aktuellen Band
 function parsePath(pathname) {
@@ -278,6 +285,11 @@ function showPage(idx, pushHistory = true, keepTitle = false) {
   const edTitle = document.getElementById("edition-title");
   edTitle.textContent = BOOK_TITLES[book];
   edTitle.href = "/" + book;
+  const pageCite = document.getElementById("page-cite");
+  if (pageCite) {
+    pageCite.href = "/" + book + "/" + label;
+    pageCite.querySelector(".page-cite-label").textContent = book + " " + label;
+  }
 
   // Update nav highlight
   document.querySelectorAll(".page-link").forEach((el, i) => el.classList.toggle("active", i === idx));
@@ -617,11 +629,11 @@ function buildEntryHead(entryNode, isContinuation) {
   const label = document.createElement("div");
   label.className = "entry-head";
 
-  // Die ID ist zugleich der Zitierlink des Eintrags
+  // Die ID ist zugleich der Zitierlink des Eintrags: Klick kopiert ihn (js/cite.js)
   const idLink = document.createElement("a");
-  idLink.className = "entry-id";
+  idLink.className = "entry-id cite-link";
   idLink.href = entryPath(id);
-  idLink.title = "Zitierlink für diesen Eintrag";
+  idLink.title = "Zitierlink dieses Eintrags kopieren";
   idLink.textContent = id + (isContinuation ? " (Forts.)" : "");
   label.appendChild(idLink);
 
