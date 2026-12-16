@@ -55,7 +55,8 @@ die TEI-Datei aus `data/`.
 │   ├── KB-E.xml, KB-E2_GB-C.xml, GB-D.xml, GB-E.xml   TEI-Edition
 │   ├── search-index.json              erzeugt von build-search-index.py
 │   ├── abschnitte.csv                 Jahr jedes zeitlichen Abschnitts (erzeugt von build/abschnitte.py)
-│   └── konkordanz/*.csv               Seitenkonkordanz (aus medieval-vienna/gesamt übernommen)
+│   ├── konkordanz/*.csv               Seitenkonkordanz (aus medieval-vienna/gesamt übernommen)
+│   └── preise/preise.{csv,xlsx}       Preistabelle (aus medieval-vienna/gesamt, analyse/preise, Stand 6.1.2026)
 └── pages/                             Markdown-Infoseiten
 ```
 

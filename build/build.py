@@ -57,6 +57,7 @@ INFO = [
     ("Auswertung", [
         ("auswertung/ueber-die-auswertung", "auswertung", "Über die Auswertung", False),
         ("auswertung/formular-ansicht", "auswertung/formular-ansicht", "Formular-Ansicht", False),
+        ("auswertung/preise", "auswertung/preise", "Preise", False),
         ("auswertung/haeuser", "auswertung/haeuser", "Häuser", True),
         ("auswertung/personen", "auswertung/personen", "Personen", True),
     ]),

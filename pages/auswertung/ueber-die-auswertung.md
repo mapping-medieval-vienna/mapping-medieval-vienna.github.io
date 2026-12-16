@@ -6,6 +6,10 @@ Voraussetzung für die Auswertung war ein maschinenlesbarer Text. Die [Transkrip
 
 Wir haben ein an das Formular der Grundbücher angelehntes Annotationsschema entwickelt, durch das die essenziellen Informationen für die Lösung des Häuserpuzzles erfasst werden können. Für eine ausführliche Beschreibung siehe [Formular-Ansicht](/auswertung/formular-ansicht). 
 
+## Preise
+
+Für alle Einträge haben wir Preise und Gebühren erfasst und in eine einheitliche Rechnungseinheit umgerechnet. Tabelle und Erläuterungen: [Preise](/auswertung/preise).
+
 ## Häuser in Wien
 
 Ein Ziel des Projekts ist es, die Besitzhistorie einer jeden im Grundbuch genannten Liegenschaft zu rekonstruieren und ihre ungefähre Lage auf dem Stadtplan zu ermitteln. 
