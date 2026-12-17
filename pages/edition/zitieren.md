@@ -26,7 +26,7 @@ Einzelne Einträge und Seiten:
 
 Wer viele Einträge zitiert, kann das Prinzip einmal erklären und danach nur Band und Eintrag angeben, zum Beispiel „GB-E 0449-3“ oder „KB-E 013-3“. Die Adresse ergibt sich daraus: https://mapping-medieval-vienna.github.io/ + Band + / + Eintrag.
 
-Für die Bände gelten die Kürzel KB-E, KB-E2, GB-C, GB-D und GB-E. Die Seiten von Kaufbuch E2 können in beiden Zählungen zitiert werden: mit der Zählung, die Kaufbuch E fortsetzt (/KB-E2/527-1), oder mit der Zählung im gebundenen Band (/KB-E2/021-1). Siehe die Übersicht [Kaufbuch E2 / Gewerbuch C](/KB-E2_GB-C).
+Für die Bände gelten die Kürzel KB-E, KB-E2, GB-C, GB-D und GB-E. Kaufbuch E2 setzt die Seitenzählung von Kaufbuch E fort (509–586) und wird mit diesen Seitenzahlen zitiert, zum Beispiel /KB-E2/527-1. Die Seiten sind auch als Teil von Kaufbuch E erreichbar (/KB-E/527-1). Siehe die Übersicht [Kaufbuch E2 / Gewerbuch C](/KB-E2_GB-C).
 
 Für Verweise auf das Original stehen die Signaturen des Wiener Stadt- und Landesarchivs und die Foliierung jeder Seite in den Übersichten der Bände: [KB-E](/KB-E), [KB-E2 / GB-C](/KB-E2_GB-C), [GB-D](/GB-D), [GB-E](/GB-E).
 

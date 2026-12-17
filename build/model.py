@@ -45,18 +45,32 @@ def page_ref(edition, n):
 
 
 def page_aliases(edition, n):
-    """Weitere Adressen derselben Seite (nur KB-E2)."""
+    """Weitere Adressen derselben Seite (nur KB-E2): KB-E2 als Fortsetzung von KB-E (/KB-E/527)."""
     n = int(n)
     if edition == "KB-E2_GB-C" and 3 <= n <= 80:
-        return [("KB-E2", f"{n:03d}"), ("KB-E", f"{n + KB_E2_OFFSET:03d}")]
+        return [("KB-E", f"{n + KB_E2_OFFSET:03d}")]
+    return []
+
+
+def page_redirects(edition, n):
+    """Alte Adressen, die nur noch weiterleiten: KB-E2 in der Scan-Zählung des gebundenen Bandes (/KB-E2/021)."""
+    n = int(n)
+    if edition == "KB-E2_GB-C" and 3 <= n <= 80:
+        return [("KB-E2", f"{n:03d}")]
     return []
 
 
 def entry_aliases(book, eid):
     if book != "KB-E2":
         return []
+    return [("KB-E", eid)]
+
+
+def entry_redirects(book, eid):
+    if book != "KB-E2":
+        return []
     p, i = eid.split("-")
-    return [("KB-E2", f"{int(p) - KB_E2_OFFSET:03d}-{i}"), ("KB-E", eid)]
+    return [("KB-E2", f"{int(p) - KB_E2_OFFSET:03d}-{i}")]
 
 
 @dataclass

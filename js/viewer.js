@@ -19,7 +19,7 @@ let pages = [];
 let currentPageIdx = -1;
 let xmlDoc = null;
 let houseIds = null;      // Set der Haus-IDs mit Biografie
-let addressStyle = "canonical";   // "bound": KB-E2 nach Scan (/KB-E2/021), "kbe": KB-E2 als KB-E (/KB-E/527)
+let addressStyle = "canonical";   // "kbe": KB-E2 als Teil von KB-E (/KB-E/527); Zitierlinks immer kanonisch
 
 /* ── Adressen ── */
 function pad(book, n) { return String(parseInt(n, 10)).padStart(PAD[book], "0"); }
@@ -29,7 +29,6 @@ function pageRef(n, style = addressStyle) {
   n = parseInt(n, 10);
   if (edition === "KB-E2_GB-C") {
     if (n >= 3 && n <= 80) {
-      if (style === "bound") return ["KB-E2", pad("KB-E2", n)];
       if (style === "kbe")   return ["KB-E", pad("KB-E", n + KB_E2_OFFSET)];
       return ["KB-E2", pad("KB-E2", n + KB_E2_OFFSET)];
     }
@@ -43,14 +42,8 @@ function entryBook(entryN) {
   if (edition !== "KB-E2_GB-C") return edition;
   return parseInt(entryN, 10) >= 509 ? "KB-E2" : "GB-C";
 }
-// Adresse eines Eintrags; KB-E2 in der Zählung, mit der man gekommen ist (527-1, 021-1 oder KB-E/527-1)
-function entryPath(entryN) {
-  const book = entryBook(entryN);
-  if (book !== "KB-E2") return "/" + book + "/" + entryN;
-  const [p, k] = entryN.split("-");
-  const [b, l] = pageRef(parseInt(p, 10) - KB_E2_OFFSET);
-  return "/" + b + "/" + l + "-" + k;
-}
+// Zitierlink eines Eintrags: immer kanonisch (/KB-E2/527-1, nicht /KB-E/527-1)
+function entryPath(entryN) { return "/" + entryBook(entryN) + "/" + entryN; }
 
 // Pfad /Buch/Seite[-Nr] -> {n, entry} im aktuellen Band
 function parsePath(pathname) {
@@ -69,7 +62,6 @@ function styleFromPath(pathname) {
   const m = pathname.match(/^\/(KB-E2|KB-E)\/(\d+)/);
   if (!m || edition !== "KB-E2_GB-C") return "canonical";
   const p = parseInt(m[2], 10);
-  if (m[1] === "KB-E2" && p <= 80) return "bound";
   if (m[1] === "KB-E") return "kbe";
   return "canonical";
 }
@@ -287,8 +279,9 @@ function showPage(idx, pushHistory = true, keepTitle = false) {
   edTitle.href = "/" + book;
   const pageCite = document.getElementById("page-cite");
   if (pageCite) {
-    pageCite.href = "/" + book + "/" + label;
-    pageCite.querySelector(".page-cite-label").textContent = book + " " + label;
+    const [cb, cl] = pageRef(page.n, "canonical");
+    pageCite.href = "/" + cb + "/" + cl;
+    pageCite.querySelector(".page-cite-label").textContent = cb + " " + cl;
   }
 
   // Update nav highlight

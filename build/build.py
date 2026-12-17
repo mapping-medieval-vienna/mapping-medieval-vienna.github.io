@@ -32,7 +32,7 @@ from markdown_it import MarkdownIt
 
 sys.path.insert(0, str(Path(__file__).parent))
 import model  # noqa: E402
-from model import BOOK_TITLES, local, page_ref, page_aliases, entry_aliases  # noqa: E402
+from model import BOOK_TITLES, local, page_ref, page_aliases, entry_aliases, page_redirects, entry_redirects  # noqa: E402
 
 SITE = "https://mapping-medieval-vienna.github.io"
 ROOT = Path(__file__).resolve().parent.parent
@@ -343,6 +343,8 @@ def build_viewer(out, eds, books, sitemap):
             sitemap.append(p.path)
             for b, label in page_aliases(ed.key, p.n):
                 out.write(f"{b}/{label}", page_html)
+            for b, label in page_redirects(ed.key, p.n):
+                out.write(f"{b}/{label}", redirect_html(p.path, f"{p.book} {p.label}"))
             for e, parts in p.entries:
                 eparts = entry_parts(e)
                 mmv_e = {"edition": ed.key, "n": p.n, "entry": e.eid}
@@ -358,6 +360,27 @@ def build_viewer(out, eds, books, sitemap):
                 sitemap.append(e.path)
                 for b, alias in entry_aliases(e.book, e.eid):
                     out.write(f"{b}/{alias}", eh)
+                for b, alias in entry_redirects(e.book, e.eid):
+                    out.write(f"{b}/{alias}", redirect_html(e.path, f"{e.book} {e.eid}"))
+
+
+def redirect_html(target, label):
+    """Weiterleitung einer alten Adresse; Abfrage (?ansicht=formular) und Anker bleiben erhalten."""
+    return f"""<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>{esc(label)} – Mapping Medieval Vienna</title>
+<link rel="canonical" href="{SITE}{target}">
+<meta name="robots" content="noindex">
+<meta http-equiv="refresh" content="0; url={target}">
+<script>location.replace("{target}" + location.search + location.hash);</script>
+</head>
+<body>
+<p>Diese Seite hat jetzt die Adresse <a href="{target}">{SITE}{target}</a>.</p>
+</body>
+</html>
+"""
 
 
 # ── Info-Layout (Info-Seiten, Bandübersichten, Häuser) ──────────────────────
@@ -575,8 +598,8 @@ def build_overviews(out, eds, books, sitemap):
     overview(out, "KB-E", "Kaufbuch E", books["KB-E"], "", sitemap)
     note = ("<p>Der zweite Teil von Kaufbuch E (Kaufbuch E2) ist mit Gewerbuch C zusammengebunden; "
             "die Edition folgt dem gebundenen Band. Die Seiten von KB-E2 setzen die Zählung von KB-E fort "
-            "(509–586, im gebundenen Band Scan 003–080). Seiten und Einträge sind unter beiden Zählungen "
-            "erreichbar, zum Beispiel <a href=\"/KB-E2/527-1\">/KB-E2/527-1</a> und <a href=\"/KB-E2/021-1\">/KB-E2/021-1</a>.</p>")
+            "(509–586, im gebundenen Band Scan 003–080) und können auch als Teil von Kaufbuch E aufgerufen werden, "
+            "zum Beispiel <a href=\"/KB-E2/527-1\">/KB-E2/527-1</a> oder <a href=\"/KB-E/527-1\">/KB-E/527-1</a>.</p>")
     overview(out, "KB-E2_GB-C", "Kaufbuch E2 / Gewerbuch C", eds["KB-E2_GB-C"].pages, note, sitemap)
     overview(out, "KB-E2", "Kaufbuch E2", books["KB-E2"],
              note + '<p>Gesamter Band: <a href="/KB-E2_GB-C">Kaufbuch E2 / Gewerbuch C</a>.</p>', sitemap)
